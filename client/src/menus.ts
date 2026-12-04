@@ -3,7 +3,7 @@ import { BOT_LEVELS, CARD, DOCTRINE, UPGRADES } from '../../shared/defs';
 import { MAP, N, origin } from '../../shared/map';
 import { S, W, H, VY, TOP, VIEW_H, word, region, over, now, saveOpts, saveName, saveSeen, error } from './state';
 import { text, rich, textWidth, BONE, DIM, GOLD, RED, INK, PARCH, SEPIA } from './text';
-import { img, unitSprite } from './assets';
+import { img, unitSprite, unitRects } from './assets';
 import { screenArt, teamHex } from './render';
 import { atlasName, minimap, blurb } from './hud';
 import { vol, applyVolume, initAudio } from './audio';
@@ -15,6 +15,52 @@ function backdrop(ctx: CanvasRenderingContext2D, dim = 0.74) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(screenArt(s), 0, VY); dark(ctx, dim);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, H - 46, W, 46);
+  parade(ctx, t);
+}
+
+// companies of soldiers marching along the bottom bar of the menus, two lanes going opposite ways
+const MARCHERS: [string, number][] = [['Levy Spears', 26], ['Shieldwall', 22], ['Halberdiers', 24], ['Greatswords', 24], ['Flagellants', 30], ['Crossbows', 24],
+  ['Longbows', 26], ['Handgunners', 24], ['Knights', 52], ['Outriders', 58], ['Border Reivers', 54], ['War Hounds', 62], ['Ogre Mercs', 30], ['Troll Pack', 30],
+  ['Witch Hunters', 28], ['Warrior Priest', 24]];
+function parade(ctx: CanvasRenderingContext2D, t: number) {
+  const h = (k: number, s: number) => { let n = Math.imul(k * 2654435761 + s * 40503, 2246822519) ^ (k >>> 3); n = Math.imul(n ^ (n >>> 15), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const pick = (k: number, s: number) => MARCHERS[Math.floor(h(k, s) * MARCHERS.length)];
+  ctx.save(); ctx.beginPath(); ctx.rect(0, H - 46, W, 46); ctx.clip();
+  // each lane stages one skirmish at a time: two companies close from opposite edges, clash, the loser falls, the winner marches on
+  const P = 34, FIGHT = 4.5;
+  for (const lane of [0, 1]) {
+    const lt0 = t + lane * P / 2, k = Math.floor(lt0 / P), lt = lt0 - k * P, foot = lane ? H - 5 : H - 21, kk = k * 2 + lane;
+    const side = [0, 1].map(j => { const [name, speed] = pick(kk, 11 + j), w = unitRects[name]?.[2] ?? 16;
+      return { name, w, v: Math.min(speed, 44), team: Math.floor(h(kk, 21 + j) * 20), n: speed > 40 ? 2 + Math.floor(h(kk, 31 + j) * 2) : speed < 20 ? 2 : 3 + Math.floor(h(kk, 31 + j) * 2) }; });
+    const tm = (W + 20) / (side[0].v + side[1].v), mx = -10 + side[0].v * tm, win = h(kk, 41) < 0.5 ? 0 : 1, end = tm + FIGHT;
+    const falls: { x: number; team: number; at: number }[] = [];
+    side.forEach((c, j) => {
+      const dir = j ? -1 : 1, lose = j !== win, dead = lose ? c.n : Math.floor(c.n / 3);
+      const deathAt = (i: number) => i < dead ? tm + FIGHT * (lose ? (i + 1) / c.n : 0.3 + 0.5 * h(kk, 51 + i)) : 1e9;
+      for (let i = 0; i < c.n; i++) {
+        const back = i * (c.w + 3) + c.w / 2 + 2;
+        // the front ranks die first; the loser's last man falls as the fight ends
+        const dieAt = deathAt(i);
+        let front: number;
+        if (lt < tm) front = j ? W + 10 - c.v * lt : -10 + c.v * lt;
+        else if (lt < end) front = mx;
+        else front = mx + dir * c.v * (lt - end);
+        // survivors close up over the fallen
+        let gone = 0; for (let q = 0; q < i; q++) if (deathAt(q) <= lt) gone++;
+        const x = front - dir * (back - gone * (c.w + 3));
+        if (lt >= dieAt) { falls.push({ x: front - dir * back, team: c.team, at: dieAt }); continue; }
+        if (x < -40 || x > W + 40) continue;
+        const fighting = lt >= tm && lt < end, lunge = fighting && i - gone === 0 ? Math.round(Math.sin(t * 9 + j * 2) * 2) : 0;
+        const bob = fighting ? 0 : Math.floor(t * c.v / 7 + i * 0.5) % 2;
+        const hit = fighting && i - gone === 0 && Math.floor(t * 5 + j * 2) % 7 === 0;
+        unitSprite(ctx, c.name, x + dir * lunge, foot - bob, c.team, j === 1, hit);
+      }
+    });
+    for (const f of falls) { ctx.globalAlpha = Math.max(0, 1 - (lt - f.at) / 12); unitSprite(ctx, 'Fallen', f.x, foot, f.team); unitSprite(ctx, 'Blood', f.x + 4, foot + 1, 'bandit'); }
+    ctx.globalAlpha = 1;
+    if (lt >= tm && lt < end && Math.floor(t * 6) % 2) unitSprite(ctx, 'Dust', mx + Math.round(Math.sin(t * 13) * 4), foot - 2, 'bandit');
+  }
+  ctx.restore();
 }
 const title = (ctx: CanvasRenderingContext2D, s: string, y = 44) => text(ctx, s, W / 2, y, { align: 'center', scale: 2, color: BONE, outline: INK });
 

@@ -393,7 +393,7 @@ export class Game {
     for (const s of this.squads.values()) { const p = this.clampInside(s.x, s.y); s.x = p.x; s.y = p.y; }
     // nobody stands inside a keep: troops brushing its walls are eased out to the front step
     for (const p of this.players) { const k = p.keep; if (!k.alive) continue;
-      for (const s of this.on(k.screen)) { const dx = s.x - k.x, dy = s.y - k.y; if (Math.abs(dx) < 62 && dy > -100 && dy < 34) { s.y += Math.min(3, 34 - dy); } } }
+      for (const s of this.on(k.screen)) { const dx = s.x - k.x, dy = s.y - k.y; if (Math.abs(dx) < 62 && dy > -100 && dy < 34 && walkable(s.x, s.y + 3)) { s.y += Math.min(3, 34 - dy); } } }
   }
   warlordGlory(s?: Squad) { const age = s ? this.t - (s.born ?? this.t) : 0; return Math.min(200, 60 + 15 * Math.floor(age / 30)); }
   // lords whose keep is within 3 screens, or who have troops within one screen, of sc

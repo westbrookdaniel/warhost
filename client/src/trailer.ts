@@ -12,7 +12,7 @@ import { drawHud } from './hud';
 import { drawSkirmish } from './skirmish';
 import { setView, tickView, toCanvas } from './view';
 import { text, BONE, GOLD, INK } from './text';
-import { useOfflineAudio, renderOfflineAudio, trailerScore, sfxDrum, sfxBoom, sfxHorn, sfxOrder, sfxMuster } from './audio';
+import { useOfflineAudio, renderOfflineAudio, trailerScore, sfxDrum, sfxBoom, sfxHorn, sfxOrder, startRiser, stopRiser } from './audio';
 
 const FPS = 60, AUDIO_S = 80;
 let T = 0, ticks = 0, K = 0, endT = -1, started = false, END = 75;
@@ -56,9 +56,9 @@ const nowS = () => (performance.now() - S.t0) / 1000;
 const CUTS = [{ a: 1e9, text: 'SEIZE THE MINES' }, { a: 1e9, text: 'HUNT THE WARLORD' }, { a: 1e9, text: 'OUTLAST THE BLIGHT' }, { a: 1e9, text: 'EARN THE GLORY' }];
 const WIPE = 0.7, HOLD = 1.5, IN = (i: number) => CUTS[i].a + WIPE + HOLD + WIPE;
 const cutAt = (i: number, t: number) => { if (CUTS[i].a > 1e8) CUTS[i].a = t; };
-let strikePlan: string[] = [], burnT = -1, scene = 'base', pullT = -1, doneT = -1, campGone = -1, capT = -1, wlGone = -1;
+let strikePlan: string[] = [], burnT = -1, scene = 'base', capStart = -1, campGone = -1, capT = -1, wlGone = -1;
 // close framing: zoom about a world-canvas point that drifts to keep the action in shot; eased back to 1 in the mine fight
-let zoom = 1.32, zc = { x: W / 2, y: VY + SH / 2 };
+let zoom = 1, zc = { x: W / 2, y: VY + SH / 2 };
 const Z = (p: { x: number; y: number }) => ({ x: zc.x + (p.x - zc.x) * zoom, y: zc.y + (p.y - zc.y) * zoom });
 const unZ = (p: { x: number; y: number }) => ({ x: zc.x + (p.x - zc.x) / zoom, y: zc.y + (p.y - zc.y) / zoom });
 function frame(target: { x: number; y: number }[], k = 0.05) {
@@ -86,29 +86,28 @@ const cues: DCue[] = [
   at(4.85, () => { const c = camp(); if (c) { const p = toCanvas(c.x, c.y); moveTo(p.x, p.y - 4, 0.5); } }),
   at(5.45, () => { const c = camp(); click('#ec6960'); if (c) { S.net.cmd({ k: 'order', ids: [...S.sel], target: c.id }); S.pops.push({ x: c.x, y: c.y, text: 'ATTACK!', color: '#ec6960', t: nowS() }); sfxOrder(); } }),
   at(6.6, () => { cur.on = false; }),
-  at(() => CUTS[0].a + WIPE, async () => { await into('mine', 4, ['perfect', 'good']); zc = { x: W / 2 + 90, y: VY + SH / 2 - 30 }; }),
-  at(() => IN(0) + 1.3, go),
+  at(() => CUTS[0].a + WIPE, async () => { await into('mine', 4, ['perfect', 'good']); }),
+  at(() => IN(0) + 0.5, go),
   at(() => CUTS[1].a + WIPE, async () => { await into('warlord', 4, ['miss', 'perfect', 'good', 'perfect']); }),
-  at(() => IN(1) + 1.2, go),
+  at(() => IN(1) + 0.5, go),
   at(() => CUTS[2].a + WIPE, async () => { await into('blight', 4, ['good', 'perfect', 'miss']); }),
-  at(() => IN(2) + 1.2, go),
-  at(() => IN(2) + 6.0, async () => { burnT = T; await stage('burn'); sfxBoom(0); sfxBoom(0.4); sfxHorn(0); }),
+  at(() => IN(2) + 0.5, async () => { await go(); startRiser(5.0, 0.05, 82, 220); }),
+  at(() => IN(2) + 5.5, async () => { burnT = T; stopRiser(0.03); await stage('burn'); sfxBoom(0); sfxBoom(0.4); sfxHorn(0); }),
   at(() => CUTS[3].a + WIPE, async () => { await into('crown', 4, ['perfect', 'good', 'perfect', 'miss', 'perfect']); }),
-  at(() => IN(3) + 1.0, go),
+  at(() => IN(3) + 0.4, async () => { await go(); startRiser(12.2, 0.11, 110, 660); }),
 ];
 // what ends each scene
 function decide() {
   const v = S.net.view(0.1).squads, here = (s: { x: number; y: number }) => Math.floor(s.y / SH) * N + Math.floor(s.x / SW) === S.camera;
   if (scene === 'base') { if (T > 6 && campGone < 0 && !camp()) campGone = T; if (campGone >= 0) cutAt(0, campGone + 1.1); if (T > 17) cutAt(0, T); }
   if (scene === 'mine' && T > IN(0)) {
-    if (pullT < 0 && (S as any).ownFightHere) pullT = T;
-    if (pullT >= 0 && doneT < 0 && !v.some(s => here(s) && s.owner !== S.you)) doneT = T;
+    if (capStart < 0 && (S.meta?.caps as number[][] | undefined)?.some(c => c[0] === S.camera && c[1] === S.you)) capStart = T;
     if (capT < 0 && (S.meta?.mines as number[][] | undefined)?.some(m => m[0] === S.camera)) capT = T;
     if (capT >= 0) cutAt(1, capT + 1.5); if (T > IN(0) + 20) cutAt(1, T);
   }
   if (scene === 'warlord' && T > IN(1) + 2) { if (wlGone < 0 && !(S.meta?.warlords ?? []).length) wlGone = T; if (wlGone >= 0) cutAt(2, wlGone + 1.3); if (T > IN(1) + 14) cutAt(2, T); }
   if (scene === 'blight' && burnT >= 0) cutAt(3, burnT + 3.2);
-  if (zoom > 1.001) frame(v.filter(here).filter(s => s.owner === S.you || s.bandit || scene === 'mine').map(s => toCanvas(s.x, s.y)));
+  void v; void here; void frame;
 }
 function boxOf() {
   const pts = own().map(s => toCanvas(s.x, s.y));
@@ -209,7 +208,7 @@ export function trailerDraw(ctx: CanvasRenderingContext2D, dt: number) {
   tickCursor();
   const level = CUTS.filter(c => T >= c.a + WIPE).length;
   // the build: the Blight scene climbs to the burn; the Crown swells all the way to the logo
-  const build = scene === 'blight' && burnT < 0 && T > IN(2) ? clamp((T - IN(2)) / 6) * 0.8 : scene === 'crown' && T > IN(3) ? clamp((T - IN(3)) / 12) : 0;
+  const build = scene === 'blight' && burnT < 0 && T > IN(2) ? clamp((T - IN(2)) / 5.5) * 0.7 : scene === 'crown' && T > IN(3) ? clamp((T - IN(3)) / 11.5) : 0;
   trailerScore(endT >= 0 ? -1 : level, build);
   if (endT < 0 && (S.meta?.phase === 'ended' || (scene === 'crown' && (S.meta?.len ?? 600) - S.net.serverNow() < 0.45))) { endT = T; END = T + 6.4; }
   if (endT >= 0 && T > endT + WIPE) {
@@ -224,12 +223,11 @@ export function trailerDraw(ctx: CanvasRenderingContext2D, dt: number) {
     return;
   }
   decide();
-  // the pull-back starts with the mine fight; the console waits until it's won
-  if (pullT >= 0) zoom = 1 + 0.32 * (1 - ease((T - pullT) / 1.8));
-  const hudK = doneT >= 0 ? seg(doneT + 0.1, doneT + 1.0) : 0;
+  // the console slides in, slowly, once we start taking the Baron's mine (and stays)
+  const hudK = capStart >= 0 ? seg(capStart, capStart + 1.8) : 0;
   // the Blight: the ground trembles, then the field dies under them
   let shake = 0;
-  if (scene === 'blight' && burnT < 0) { const t0 = IN(2) + 6.0; if (T > t0 - 2.8) shake = (T - (t0 - 2.8)) / 2.8 * 2.5; }
+  if (scene === 'blight' && burnT < 0) { const t0 = IN(2) + 5.5; if (T > t0 - 2.8) shake = (T - (t0 - 2.8)) / 2.8 * 2.5; }
   else if (burnT >= 0 && T - burnT < 0.9) shake = 4.5 * (1 - (T - burnT) / 0.9);
   game(ctx, dt, hudK, shake);
   if (burnT >= 0 && T - burnT < 0.7) { ctx.fillStyle = `rgba(150,60,20,${0.45 * (1 - (T - burnT) / 0.7)})`; ctx.fillRect(0, VY, W, SH); }

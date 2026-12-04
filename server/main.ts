@@ -249,9 +249,13 @@ setInterval(() => {
 }, 1000);
 // ---------- trailer staging (WARHOST_TRAILER=1 only) ----------
 // Arranges set pieces for the trailer: armies placed to collide, a mine contested three ways, the warlord, the endgame.
-const pending: [number, number, number][] = [];
+const pending: [number, number, number, number?][] = [];
 function stage(g: Game, k: string) {
-  if (k === 'go') { for (const [id, x, y] of pending.splice(0)) { const s = g.squads.get(id); if (s) { s.stance = 'march'; g.setBanner(s, x, y); } } return {}; }
+  if (k === 'go') {
+    for (const [id, x, y, foe] of pending.splice(0)) { const s = g.squads.get(id); if (!s) continue; s.stance = 'march';
+      const f = foe !== undefined ? g.squads.get(foe) : undefined; if (f) g.command(s.owner, { k: 'order', ids: [id], target: f.id }); else g.setBanner(s, x, y); }
+    return {};
+  }
   pending.length = 0;
   const me = g.players[0], bots = g.players.slice(1);
   const at = (sc: number, x: number, y: number) => { const o = origin(sc); return nearestWalkable(o.x + x, o.y + y); };
@@ -263,49 +267,58 @@ function stage(g: Game, k: string) {
   if (k === 'base') {
     me.gold = 400;
     clear(K, true); if (!g.on(K).some(s => s.bandit === 'camp')) g.spawnBandit(MAP[K], 'camp');
+    for (const c of g.on(K)) if (c.bandit === 'camp') { c.count = 9; c.hp = 9 * CARD[c.card].hp * 2.2; }
     return { camera: K };
   }
-  const army = (pid: number, sc: number, list: [string, number, number, number?][], tx: number, ty: number) =>
-    list.map(([card, x, y, n]) => { const q = put(pid, card, sc, x, y, tx + (x - tx) * 0.25, ty + (y - ty) * 0.25); if (n) { q.count = Math.min(q.count, n); q.hp = q.hp * q.count / CARD_SIZE(card); } return q.id; });
+  // a tidy column of armies facing a point; each marches on it (or straight at a foe) when the scene says go
+  const column = (pid: number, sc: number, cards: [string, number?][], x: number, y: number, tx: number, ty: number, gap = 58) =>
+    cards.map(([card, n], i) => { const q = put(pid, card, sc, x + (i % 2) * (tx > x ? -14 : 14), y + (i - (cards.length - 1) / 2) * gap, tx, ty + (i - (cards.length - 1) / 2) * gap * 0.45);
+      if (n) { q.count = Math.min(q.count, n); q.hp = q.hp * q.count / CARD_SIZE(card); } return q; });
+  const charge = (ours: { id: number }[], foes: { id: number }[]) => ours.forEach((q, i) => { const e = pending.find(p => p[0] === q.id); if (e) e[3] = foes[i % foes.length].id; });
   if (k === 'mine') {
-    // the Baron's mine (one with its pit in the top right), lightly held; our host arrives to take it
+    // the Baron's mine (one with its pit in the top right), lightly held; our host goes straight at the garrison
     const baron = g.players.find(p => p.name === 'THE BARON') ?? bots[2];
     const sc = MAP.filter(s => s.kind === 'mine' && s.outskirtOf !== me.slot).sort((a, b) => (b.feature.x - b.feature.y) - (a.feature.x - a.feature.y))[0], M = sc.i;
     clear(M); const mine = g.mines.find(m => m.screen === M)!; mine.owner = baron.id; mine.cap = 0; mine.capBy = -1;
-    const f = sc.feature;
-    army(baron.id, M, [['levy', f.x - 30, f.y + 70, 3], ['xbow', f.x + 40, f.y + 60, 3], ['halberd', f.x - 80, f.y + 110, 2]], f.x, f.y + 70);
-    const ids = army(me.id, M, [['knight', 70, 140], ['greatsword', 60, 250], ['outrider', 150, 300], ['xbow', 40, 190]], f.x - 60, f.y + 100);
-    return { camera: M, ids };
+    const f = sc.feature, gx = Math.min(f.x, 470), gy = f.y + 110;
+    const foes = column(baron.id, M, [['levy', 4], ['xbow', 3], ['halberd', 3]], gx, gy, gx, gy, 46);
+    const ours = column(me.id, M, [['knight'], ['greatsword'], ['outrider'], ['xbow']], 110, 215, gx, gy, 52);
+    charge(ours, foes); for (const q of foes) pending.splice(pending.findIndex(p => p[0] === q.id), 1);
+    return { camera: M, ids: ours.map(q => q.id) };
   }
   if (k === 'warlord') {
-    const Hd = MAP.filter(s => s.kind === 'shrine').sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[1].i;
     for (const [i, p] of g.players.entries()) p.glory += 200 + ((i * 7919) % 11) * 60;
     me.glory += 900;
-    clear(Hd); const w = g.spawnBandit(MAP[Hd], 'warlord'); w.born = g.t - 200; w.count = 2; w.hp = 2 * CARD.ogre.hp * 1.6; const wx = w.x - origin(Hd).x, wy = w.y - origin(Hd).y;
-    const ids = army(me.id, Hd, [['knight', 50, wy - 50], ['outrider', 60, wy + 60], ['priest', 30, wy + 5], ['handgun', 110, wy + 100]], wx - 30, wy);
-    army(bots[7].id, Hd, [['troll', 600, wy - 40], ['greatsword', 600, wy + 50], ['hound', 560, wy + 110]], wx + 30, wy);
-    return { camera: Hd, ids };
+    const Hd = MAP.filter(s => s.kind === 'shrine').sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[1].i;
+    clear(Hd); const c = at(Hd, 320, 200), o = origin(Hd);
+    const w = g.spawnBandit(MAP[Hd], 'warlord'); w.x = c.x; w.y = c.y; w.home = { x: c.x, y: c.y }; w.banner = { x: c.x, y: c.y }; w.born = g.t - 200; w.count = 2; w.hp = 2 * CARD.ogre.hp * 1.6;
+    const wx = c.x - o.x, wy = c.y - o.y;
+    const ours = column(me.id, Hd, [['knight'], ['outrider'], ['priest'], ['handgun']], wx - 190, wy, wx - 30, wy);
+    const theirs = column(bots[7].id, Hd, [['troll'], ['greatsword'], ['hound']], wx + 190, wy, wx + 30, wy);
+    charge(ours, [w]); charge(theirs, [w]);
+    return { camera: Hd, ids: ours.map(q => q.id) };
   }
   if (k === 'blight') {
     // a field on the inner ring: three lords brawl as the Blight bears down on it
     g.t = g.tm(470); for (const s of MAP) if (s.ring === 0) g.burnt.add(s.i);
     const B = MAP.filter(s => s.kind === 'mine' && s.i !== K).sort((a, b) => near(b, MAP[K]) - near(a, MAP[K]))[0].i; clear(B);
-    const ids = army(me.id, B, [['reiver', 80, 130], ['xbow', 60, 220], ['knight', 120, 290]], 320, 200);
-    army(bots[3].id, B, [['ogre', 560, 140], ['halberd', 580, 240, 6]], 330, 200);
-    army(bots[6].id, B, [['flagellant', 330, 320], ['longbow', 400, 330, 7], ['hound', 260, 330]], 320, 210);
-    return { camera: B, ids };
+    const ours = column(me.id, B, [['reiver'], ['xbow'], ['knight']], 120, 190, 300, 195);
+    column(bots[3].id, B, [['ogre'], ['halberd', 6]], 520, 150, 340, 185, 64);
+    column(bots[6].id, B, [['flagellant'], ['longbow', 7], ['hound']], 430, 300, 330, 230, 40);
+    return { camera: B, ids: ours.map(q => q.id) };
   }
   if (k === 'crown') {
-    // the last seconds at the Crown: four hosts of different sizes
-    g.t = g.lengthS - 14;
+    // the last seconds at the Crown: four hosts of different sizes, with room to breathe
+    g.t = g.lengthS - 13;
     const Cr = MAP.filter(s => s.kind === 'crown')[0].i; clear(Cr);
-    const ids = army(me.id, Cr, [['knight', 70, 110], ['greatsword', 60, 190], ['xbow', 40, 260], ['priest', 110, 300]], 320, 200);
-    army(bots[3].id, Cr, [['troll', 580, 110], ['handgun', 600, 170, 6]], 330, 190);
-    army(bots[6].id, Cr, [['halberd', 520, 300], ['shieldwall', 580, 260], ['longbow', 600, 320, 6]], 330, 210);
-    army(bots[8].id, Cr, [['outrider', 330, 320, 3]], 320, 220);
+    const ours = column(me.id, Cr, [['knight'], ['greatsword'], ['xbow'], ['priest']], 90, 200, 300, 200, 56);
+    column(bots[3].id, Cr, [['troll'], ['handgun', 6]], 560, 120, 360, 170, 60);
+    column(bots[6].id, Cr, [['halberd'], ['shieldwall'], ['longbow', 6]], 560, 280, 360, 230, 50);
+    column(bots[8].id, Cr, [['outrider', 3]], 330, 330, 330, 240);
     // stragglers right in our path: three quick kills to light up the glory
-    army(bots[9].id, Cr, [['levy', 190, 150, 2], ['hound', 180, 230, 2], ['xbow', 200, 300, 2]], 120, 210);
-    return { camera: Cr, ids };
+    const prey = column(bots[9].id, Cr, [['levy', 2], ['hound', 2], ['xbow', 2]], 200, 200, 200, 200, 70);
+    for (const q of prey) pending.splice(pending.findIndex(p => p[0] === q.id), 1);
+    return { camera: Cr, ids: ours.map(q => q.id) };
   }
   if (k === 'burn') { for (const s of MAP) if (s.ring <= 1) g.burnt.add(s.i); g.log('blight', 'THE BLIGHT TAKES THE FIELDS'); return {}; }
   return {};

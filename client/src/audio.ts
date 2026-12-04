@@ -57,6 +57,8 @@ export function sfxHit(kind: number, pan = 0) {
   if (g === 'death') tone(170 + Math.random() * 30, 70, 0.25, 'triangle', 0.04, sfx, w, pan);
   if (g === 'boom') { tone(80, 30, 0.45, 'sine', 0.22, sfx, w, pan); hiss(0.25, 400, 0.6, 0.1, sfx, w, pan); }
 }
+// a mine changes hands to you: a short rising fanfare and a coin
+export const sfxCapture = () => { tone(262, 262, 0.14, 'sawtooth', 0.07); tone(330, 330, 0.14, 'sawtooth', 0.07, sfx, 0.12); tone(392, 392, 0.32, 'sawtooth', 0.08, sfx, 0.24); tone(1320, 1320, 0.06, 'triangle', 0.1, sfx, 0.3); tone(1760, 1760, 0.1, 'triangle', 0.08, sfx, 0.36); };
 export const sfxOrder = () => { tone(330, 330, 0.06, 'triangle', 0.08); tone(440, 440, 0.08, 'triangle', 0.07, sfx, 0.06); };
 // march loop: soft bass drum on beats 1 and 3, shaker on 2 and 4, a drone that darkens with the Blight
 let loopOn = false, nextBeat = 0, beatN = 0, drone: OscillatorNode | null = null, droneG: GainNode | null = null;
@@ -92,25 +94,39 @@ function pad(freqs: number[], dur: number, peak: number, when: number) {
     o.connect(lp); lp.connect(g); g.connect(music); o.start(t); o.stop(t + dur + 0.05);
   }
 }
-let sEnded = false;
+let sEnded = false, riserNodes: { o: OscillatorNode; g: GainNode }[] = [];
+// a riser that climbs over everything else, then is cut dead (the release)
+export function startRiser(dur: number, peak: number, from = 110, to = 440) {
+  if (!ac) return; stopRiser(0.02); const t = now();
+  for (const [m, d] of [[1, -6], [1.5, 5], [2, 0]] as [number, number][]) {
+    const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.detune.value = d; o.frequency.setValueAtTime(from * m, t); o.frequency.exponentialRampToValueAtTime(to * m, t + dur);
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(350, t); lp.frequency.exponentialRampToValueAtTime(5000, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak / (m === 2 ? 2 : 1), t + dur);
+    o.connect(lp); lp.connect(g); g.connect(music); o.start(t); o.stop(t + dur + 3); riserNodes.push({ o, g });
+  }
+}
+export function stopRiser(release = 0.04) { if (!ac) return; const t = now(); for (const r of riserNodes.splice(0)) { r.g.gain.cancelScheduledValues(t); r.g.gain.setValueAtTime(r.g.gain.value || 0.0001, t); r.g.gain.linearRampToValueAtTime(0, t + release); r.o.stop(t + release + 0.05); } }
 export function trailerScore(level: number, build = 0) {
   if (!ac) return;
   const tn = now(), beat = 0.5;
   if (level < 0) { // the logo: one last swelling chord over a dying drone, then quiet
-    if (!sEnded) { sEnded = true; pad([...CH[0], 220], 4.5, 0.05, 0); tone(55, 30, 2.2, 'sine', 0.8, music); for (const d of sDrones) d.g.gain.setTargetAtTime(0, tn + 1.5, 0.8); }
+    if (!sEnded) { sEnded = true; stopRiser(0.03); for (const d of sDrones) { d.g.gain.cancelScheduledValues(tn); d.g.gain.setValueAtTime(0, tn + 0.03); }
+      // release: a beat of silence, then one wide chord blooming under the title
+      pad([...CH[0], 220, 329.6], 5, 0.045, 0.18); tone(55, 28, 2.6, 'sine', 0.9, music, 0.18); hiss(1.2, 500, 0.5, 0.12, music, 0.18); }
     return;
   }
   if (!sDrones.length) for (const [f, v] of [[A, 0.05], [A * 1.5, 0.0]] as [number, number][]) {
     const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 260;
     g.gain.setValueAtTime(v, tn); o.connect(lp); lp.connect(g); g.connect(music); o.start(tn); sDrones.push({ o, g });
   }
-  sDrones[0].g.gain.setTargetAtTime((0.05 + level * 0.012) * (1 + build), tn, 0.5);
-  sDrones[1].g.gain.setTargetAtTime(level >= 3 ? 0.03 : 0, tn, 0.8);
+  sDrones[0].g.gain.setTargetAtTime((0.05 + level * 0.012) * (1 - build * 0.75), tn, 0.4);
+  sDrones[1].g.gain.setTargetAtTime(level >= 3 ? 0.03 * (1 - build * 0.8) : 0, tn, 0.6);
   if (!sNext) sNext = tn + 0.05;
   while (sNext < tn + 0.2) {
     const k = sBeat % 16, w = sNext - tn, bar = Math.floor(sBeat / 4);
     // the heartbeat kick: 1 at first, then 1 and 3, then every beat
-    if (k % 4 === 0 || (level >= 1 && k % 4 === 2) || level >= 4) tone(62, 34, 0.42, 'sine', (0.5 + level * 0.07) * (1 + build * 0.6), music, w);
+    if (k % 4 === 0 || (level >= 1 && k % 4 === 2) || level >= 4 || build > 0.45) tone(62, 34, 0.42, 'sine', (0.5 + level * 0.07) * (1 + build * 0.9), music, w);
     // the build: a snare roll that tightens and a rising wash of noise
     if (build > 0.15) { const sub = build < 0.4 ? 1 : build < 0.65 ? 2 : build < 0.85 ? 4 : 8; for (let j = 0; j < sub; j++) hiss(0.04, 2600, 1.4, 0.025 + build * 0.07, music, w + j * beat / sub); hiss(beat, 900 + build * 5200, 0.7, build * 0.05, music, w); }
     if (level >= 1 && k % 2 === 1) hiss(0.05, 6500, 2, 0.03 + level * 0.012, music, w);
@@ -118,7 +134,7 @@ export function trailerScore(level: number, build = 0) {
     if (level >= 2 && (k === 13 || k === 14 || k === 15)) { tone(150, 80, 0.22, 'sine', 0.22, music, w); if (level >= 3) tone(150, 80, 0.2, 'sine', 0.16, music, w + beat / 2); }
     if (level >= 3 && k % 4 === 3) hiss(0.08, 2200, 1.2, 0.07, music, w + beat / 2);
     // brass pads: Am, then the dread of Bb, every two bars
-    if (k % 8 === 0 && (level >= 2 || k === 0)) pad(CH[bar % 4 === 2 ? 1 : 0], beat * 8, (0.012 + level * 0.006) * (1 + build * 1.6), w);
+    if (k % 8 === 0 && (level >= 2 || k === 0)) pad(CH[bar % 4 === 2 ? 1 : 0], beat * 8, (0.012 + level * 0.006) * (1 - build * 0.5), w);
     if (level >= 4 && k % 2 === 0) tone(220, 220, 0.12, 'square', 0.025, music, w);
     sNext += beat; sBeat++;
   }

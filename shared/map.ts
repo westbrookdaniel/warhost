@@ -74,6 +74,18 @@ export function buildMap(): Screen[] {
     }
     s.src = best.slot; used.set(best.slot, (used.get(best.slot) ?? 0) + 1);
   }
+  // drop links the paintings have no road for (no paths cut through rivers and forest), unless that would
+  // strand a screen; the few that must stay get a carved track instead
+  const roads = (x: Screen) => Object.keys(slots.find(m => m.slot === x.src)?.exits ?? {});
+  const sideOf = (a: Screen, b: Screen): Side => b.r < a.r ? 'n' : b.r > a.r ? 's' : b.c > a.c ? 'e' : 'w';
+  const connected = () => { const seen = new Set([0]), q = [0]; while (q.length) { const u = q.shift()!; for (const v of S[u].links) if (!seen.has(v)) { seen.add(v); q.push(v); } } return seen.size === S.length; };
+  for (const a of S) for (const j of [...a.links]) {
+    const b = S[j]; if (b.i < a.i) continue;
+    if (roads(a).includes(sideOf(a, b)) && roads(b).includes(sideOf(b, a))) continue;
+    a.links = a.links.filter(x => x !== b.i); b.links = b.links.filter(x => x !== a.i);
+    if (!connected()) { a.links.push(b.i); b.links.push(a.i); }
+  }
+  for (const s of S) { s.exits = {}; for (const j of s.links) { const side = sideOf(s, S[j]); s.exits[side] = side === 'n' ? { x: 320, y: 6 } : side === 's' ? { x: 320, y: 354 } : side === 'e' ? { x: 634, y: 180 } : { x: 6, y: 180 }; } }
   let n = 0;
   for (const s of S) {
     const nm = NAMES[(s.i * 7 + 3) % NAMES.length];

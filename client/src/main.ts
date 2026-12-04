@@ -11,7 +11,7 @@ import { drawTutorial, tutorialKey } from './tutorial';
 import { ZOOMS, toWorld, screenAtCanvas, setView, tickView } from './view';
 import { drawHud, MM } from './hud';
 import { drawTitle, drawJoin, drawCreate, drawCredits, drawOptions, drawLobby, drawPick, drawUpgrade, drawPause, drawHelp, drawEnd, drawPrompts, applyOpts, go } from './menus';
-import { initAudio, sfxDrum, sfxMuster, sfxDeny, sfxHorn, sfxHit, sfxOrder, sfxCoin, musicTick, startMusic, stopMusic } from './audio';
+import { initAudio, sfxDrum, sfxMuster, sfxDeny, sfxHorn, sfxHit, sfxCapture, sfxOrder, sfxCoin, musicTick, startMusic, stopMusic } from './audio';
 
 const cv = document.getElementById('c') as HTMLCanvasElement;
 (window as any).__S = S; (window as any).__net = S.net; (window as any).__MAP = MAP;
@@ -75,6 +75,7 @@ S.net.on(m => {
       m.me?.costs?.forEach((c: number, i: number) => { const was = prevGold >= c, is = m.me.gold >= c; if (is && !was) aff[i] = now(); });
       for (const e of m.ev || []) {
         S.herald.push({ text: e.text, you: e.you, t: now() });
+        if (e.kind === 'mine' && e.you && e.text.startsWith(S.meta?.names?.find((n: any) => n[0] === S.you)?.[1] ?? '\u0000')) sfxCapture();
         if (e.you && (e.kind === 'alarm' || (e.kind === 'mine' && !e.text.startsWith(S.meta?.names?.find((n: any) => n[0] === S.you)?.[1] ?? '\u0000')))) { S.alerts.push({ screen: e.screen, kind: 'mine', t: now() }); sfxHorn(0.3); }
         if (e.you && (e.kind === 'raze' || e.kind === 'aid')) { S.alerts.push({ screen: e.screen, kind: e.kind, t: now() }); sfxHorn(); }
         if (e.kind === 'blight' || e.kind === 'warlord' || e.kind === 'crown' || e.kind === 'coronation') { if (e.screen >= 0) S.alerts.push({ screen: e.screen, kind: e.kind, t: now() }); if (!(e.kind === 'warlord' && e.text.includes('WORTH'))) sfxHorn(); }

@@ -8,6 +8,7 @@
     "dev": "bun run tools/build.ts && bun run server/main.ts",
     "sim": "bun run tools/sim.ts",
     "pace": "bun run tools/pace.ts",
+    "trailer": "bun run tools/trailer.ts",
     "test": "bun test"
   },
   "devDependencies": {

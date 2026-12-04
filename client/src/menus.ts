@@ -269,6 +269,7 @@ export function drawEnd(ctx: CanvasRenderingContext2D) {
   });
   const st = m.me.stats;
   text(ctx, `MUSTERED ${st.mustered} · KILLED ${st.kills.toFixed(0)} · LOST ${st.lost} · KEEPS RAZED ${st.razed.toFixed(0)} · STRIKES ${st.drummed}`, W / 2, 276, { align: 'center', color: '#cfb887', outline: INK });
+  if ((S as any).trailer) return;
   if (S.host) word(ctx, 'AGAIN', W / 2 - 60, 320, () => { S.net.send({ t: 'start' }); }, { align: 'center', scale: 2 });
   word(ctx, 'LEAVE', S.host ? W / 2 + 60 : W / 2, 324, () => { S.net.leave(); S.scene = 'title'; S.meta = null; }, { align: 'center' });
   if (!S.host) text(ctx, 'THE HOST MAY CALL ANOTHER MARCH', W / 2, 350, { align: 'center', color: '#6e6050', outline: INK });

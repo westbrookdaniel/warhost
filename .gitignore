@@ -3,3 +3,4 @@ client/dist
 art/tools/.work
 art/tools/.venv
 *.log
+art/trailer

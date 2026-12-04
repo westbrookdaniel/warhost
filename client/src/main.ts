@@ -1,3 +1,5 @@
+import { TRAILER } from './vclock';
+import { trailerDraw } from './trailer';
 // Warhost client entry: canvas, loop, input, net events, War Cadence.
 import { MATCH, CARD } from '../../shared/defs';
 import { MAP, N, origin, SW, SH } from '../../shared/map';
@@ -16,7 +18,7 @@ const cv = document.getElementById('c') as HTMLCanvasElement;
 // The game always draws into a fixed 640x432 buffer. FIT (default) fills the window: the buffer is blown up
 // by a whole number with hard pixels, then the browser eases it down to the exact size, so pixels stay sharp
 // without uneven widths or letterbox bars. PIXEL PERFECT / fixed scales show it at a whole multiple only.
-const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H; (window as any).__buf = buf;
 const ctx = buf.getContext('2d')!; ctx.imageSmoothingEnabled = false;
 const out = cv.getContext('2d')!;
 function resize() {
@@ -248,6 +250,7 @@ window.addEventListener('keydown', e => {
 function ownFightOnScreen() {
   const o = origin(S.camera); return S.net.view().squads.some(s => s.owner === S.you && s.fighting && !s.routed && s.x >= o.x && s.x < o.x + SW && s.y >= o.y && s.y < o.y + SH);
 }
+(S as any).strikeHit = () => strikeHit();
 function strikeHit() {
   if (S.opts.cadence === 'off' || !ownFightOnScreen()) return;
   const C = MATCH.strikeCycle, st = S.net.serverNow(), ph = ((st % C) + C) % C, cyc = Math.round(st / C);
@@ -268,7 +271,7 @@ function loop() {
   requestAnimationFrame(loop);
   resetHits(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  try { frame(dt); } catch (err) { console.error(err); }
+  try { if (TRAILER) trailerDraw(ctx, dt); else frame(dt); } catch (err) { console.error(err); }
   present();
 }
 function frame(dt: number) {

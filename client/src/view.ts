@@ -37,4 +37,4 @@ export function setView(zoom: number, opts: { camera?: number; c0?: number; r0?:
   if (zoom > 1) { const c = S.camera % N, r = Math.floor(S.camera / N); S.viewC0 = clampC(opts.c0 ?? c - Math.floor(zoom / 2), zoom); S.viewR0 = clampC(opts.r0 ?? r - Math.floor(zoom / 2), zoom); }
   S.zoomAnim = { from, t: 0 }; S.flick.t = 1;
 }
-export function tickView(dt: number) { if (S.zoomAnim && S.zoomAnim.t < 1) S.zoomAnim.t = Math.min(1, S.zoomAnim.t + dt / 0.28); }
+export function tickView(dt: number) { if (S.zoomAnim && S.zoomAnim.t < 1) S.zoomAnim.t = Math.min(1, S.zoomAnim.t + dt / ((S as any).zoomDur ?? 0.28)); }

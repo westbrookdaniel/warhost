@@ -1,7 +1,7 @@
 // Menus and overlays. Frameless words over the world; ornament only on the war table (parchment).
 import { BOT_LEVELS, CARD, DOCTRINE, UPGRADES } from '../../shared/defs';
 import { MAP, N, origin } from '../../shared/map';
-import { S, W, H, VY, TOP, word, region, over, now, saveOpts, saveName, saveSeen, error } from './state';
+import { S, W, H, VY, TOP, VIEW_H, word, region, over, now, saveOpts, saveName, saveSeen, error } from './state';
 import { text, rich, textWidth, BONE, DIM, GOLD, RED, INK, PARCH, SEPIA } from './text';
 import { img, unitSprite } from './assets';
 import { screenArt, teamHex } from './render';
@@ -10,7 +10,7 @@ import { vol, applyVolume, initAudio } from './audio';
 import { startTutorial } from './tutorial';
 
 const dark = (ctx: CanvasRenderingContext2D, a = 0.6) => { ctx.fillStyle = `rgba(14,11,9,${a})`; ctx.fillRect(0, 0, W, H); };
-function backdrop(ctx: CanvasRenderingContext2D, dim = 0.45) {
+function backdrop(ctx: CanvasRenderingContext2D, dim = 0.74) {
   const t = now(), screens = [27, 19, 35, 26, 10, 29], s = screens[Math.floor(t / 9) % screens.length];
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(screenArt(s), 0, VY); dark(ctx, dim);
@@ -19,17 +19,19 @@ function backdrop(ctx: CanvasRenderingContext2D, dim = 0.45) {
 const title = (ctx: CanvasRenderingContext2D, s: string, y = 44) => text(ctx, s, W / 2, y, { align: 'center', scale: 2, color: BONE, outline: INK });
 
 export function drawTitle(ctx: CanvasRenderingContext2D) {
-  backdrop(ctx, 0.74);
+  backdrop(ctx);
   const logo = img.logo;
-  ctx.drawImage(logo, Math.round((W - logo.width) / 2), Math.round(70 - logo.height / 2));
-  let y = 140;
-  word(ctx, 'TUTORIAL', W / 2, y, () => go('tutorial'), { align: 'center', color: S.seen.tutorial ? undefined : GOLD }); y += 16;
-  word(ctx, 'PRACTICE WITH BOTS', W / 2 - 30, y, () => go('practice'), { align: 'center' });
-  { const o = S.opts, lv = BOT_LEVELS[o.botLevel].name;
-    word(ctx, '<', W / 2 + 44, y, () => { o.botLevel = Math.max(0, o.botLevel - 1); saveOpts(); }, {});
-    text(ctx, lv, W / 2 + 96, y, { align: 'center', color: o.botLevel >= 3 ? RED : DIM, outline: INK });
-    word(ctx, '>', W / 2 + 140, y, () => { o.botLevel = Math.min(4, o.botLevel + 1); saveOpts(); }, {}); }
-  y += 16;
+  // logo + menu as one block, centred on the painting
+  const lh = logo.height, rows = 7, rh = 16, gap = 30, top = Math.round(VY + (VIEW_H - (lh + gap + rows * rh)) / 2);
+  ctx.drawImage(logo, Math.round((W - logo.width) / 2), top);
+  let y = top + lh + gap;
+  word(ctx, 'TUTORIAL', W / 2, y, () => go('tutorial'), { align: 'center', color: S.seen.tutorial ? undefined : GOLD }); y += rh;
+  word(ctx, 'PRACTICE WITH BOTS', W / 2, y, () => go('practice'), { align: 'center' }); y += 13;
+  { const o = S.opts, lv = BOT_LEVELS[o.botLevel].name, hw = 48;
+    word(ctx, '<', W / 2 - hw, y, () => { o.botLevel = Math.max(0, o.botLevel - 1); saveOpts(); }, { align: 'center' });
+    text(ctx, lv, W / 2, y, { align: 'center', color: o.botLevel >= 3 ? RED : DIM, outline: INK });
+    word(ctx, '>', W / 2 + hw, y, () => { o.botLevel = Math.min(4, o.botLevel + 1); saveOpts(); }, { align: 'center' }); }
+  y += rh + 3;
   word(ctx, 'CREATE A ROOM', W / 2, y, () => { S.scene = 'create'; S.editing = ''; }, { align: 'center' }); y += 16;
   word(ctx, 'JOIN A ROOM', W / 2, y, () => { S.scene = 'join'; S.code = ''; S.editing = 'code'; }, { align: 'center' }); y += 16;
   word(ctx, 'OPTIONS', W / 2, y, () => { S.back = 'title'; S.scene = 'options'; }, { align: 'center' }); y += 16;

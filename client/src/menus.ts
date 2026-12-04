@@ -10,16 +10,16 @@ import { vol, applyVolume, initAudio } from './audio';
 import { startTutorial } from './tutorial';
 
 const dark = (ctx: CanvasRenderingContext2D, a = 0.6) => { ctx.fillStyle = `rgba(14,11,9,${a})`; ctx.fillRect(0, 0, W, H); };
-function backdrop(ctx: CanvasRenderingContext2D) {
+function backdrop(ctx: CanvasRenderingContext2D, dim = 0.45) {
   const t = now(), screens = [27, 19, 35, 26, 10, 29], s = screens[Math.floor(t / 9) % screens.length];
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(screenArt(s), 0, VY); dark(ctx, 0.45);
+  ctx.drawImage(screenArt(s), 0, VY); dark(ctx, dim);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, H - 46, W, 46);
 }
 const title = (ctx: CanvasRenderingContext2D, s: string, y = 44) => text(ctx, s, W / 2, y, { align: 'center', scale: 2, color: BONE, outline: INK });
 
 export function drawTitle(ctx: CanvasRenderingContext2D) {
-  backdrop(ctx);
+  backdrop(ctx, 0.74);
   text(ctx, 'WARHOST', W / 2, 70, { align: 'center', scale: 4, color: BONE, outline: INK });
   text(ctx, 'TWENTY LORDS · ONE MARCH · FIFTEEN MINUTES', W / 2, 112, { align: 'center', color: DIM, outline: INK });
   // name field
@@ -85,7 +85,7 @@ export function drawOptions(ctx: CanvasRenderingContext2D) {
   row('MASTER VOLUME', pct(o.master), () => o.master = step(o.master, -.1), () => o.master = step(o.master, .1));
   row('MUSIC', pct(o.music), () => o.music = step(o.music, -.1), () => o.music = step(o.music, .1));
   row('EFFECTS', pct(o.sfx), () => o.sfx = step(o.sfx, -.1), () => o.sfx = step(o.sfx, .1));
-  row('PIXEL SCALE', o.scale ? `${o.scale}×` : 'AUTO', () => o.scale = Math.max(0, o.scale - 1), () => o.scale = Math.min(6, o.scale + 1), 'WHOLE-NUMBER SCALING KEEPS EVERY PIXEL CRISP');
+  row('SCALING', o.scale === 0 ? 'FIT WINDOW' : o.scale < 0 ? 'PIXEL PERFECT' : `${o.scale}×`, () => o.scale = Math.max(-1, o.scale - 1), () => o.scale = Math.min(6, o.scale + 1), 'FIT FILLS THE WINDOW · PIXEL PERFECT USES WHOLE-NUMBER SCALES (BLACK BARS)');
   row('COLOURS', o.colours === 'relative' ? 'YOU IN GOLD' : 'TRUE COLOURS', () => o.colours = o.colours === 'relative' ? 'true' : 'relative', () => o.colours = o.colours === 'relative' ? 'true' : 'relative', 'YOU IN GOLD: YOUR ARMY IS ALWAYS GOLD, RIVALS KEEP THEIR COLOURS');
   const cad = ['full', 'steady', 'off'] as const, cn = { full: 'ON', steady: 'EASY', off: 'OFF' };
   row('TIMED STRIKES', cn[o.cadence], () => o.cadence = cad[(cad.indexOf(o.cadence) + 2) % 3], () => o.cadence = cad[(cad.indexOf(o.cadence) + 1) % 3], 'EASY: WIDER TIMING WINDOW, SMALLER BLOWS, NO WAR CRY');

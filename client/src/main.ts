@@ -13,12 +13,26 @@ import { initAudio, sfxDrum, sfxMuster, sfxDeny, sfxHorn, sfxClash, sfxShot, sfx
 
 const cv = document.getElementById('c') as HTMLCanvasElement;
 (window as any).__S = S; (window as any).__net = S.net; (window as any).__MAP = MAP;
-cv.width = W; cv.height = H;
-const ctx = cv.getContext('2d')!; ctx.imageSmoothingEnabled = false;
+// The game always draws into a fixed 640x432 buffer. FIT (default) fills the window: the buffer is blown up
+// by a whole number with hard pixels, then the browser eases it down to the exact size, so pixels stay sharp
+// without uneven widths or letterbox bars. PIXEL PERFECT / fixed scales show it at a whole multiple only.
+const buf = document.createElement('canvas'); buf.width = W; buf.height = H;
+const ctx = buf.getContext('2d')!; ctx.imageSmoothingEnabled = false;
+const out = cv.getContext('2d')!;
 function resize() {
-  const s = S.opts.scale || Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H)));
-  cv.style.width = `${W * s}px`; cv.style.height = `${H * s}px`;
+  const fit = Math.min(innerWidth / W, innerHeight / H), dpr = devicePixelRatio || 1, o = S.opts.scale;
+  if (o === 0) {
+    const k = Math.max(1, Math.ceil(fit * dpr - 0.01));
+    cv.width = W * k; cv.height = H * k; cv.style.imageRendering = 'auto';
+    cv.style.width = `${W * fit}px`; cv.style.height = `${H * fit}px`;
+  } else {
+    const s = o > 0 ? o : Math.max(1, Math.floor(fit));
+    cv.width = W; cv.height = H; cv.style.imageRendering = 'pixelated';
+    cv.style.width = `${W * s}px`; cv.style.height = `${H * s}px`;
+  }
+  present();
 }
+function present() { out.imageSmoothingEnabled = false; out.drawImage(buf, 0, 0, cv.width, cv.height); }
 (S as any).resize = resize; window.addEventListener('resize', resize);
 
 // ---------- boot ----------
@@ -26,7 +40,7 @@ function resize() {
   resize();
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   await initText();
-  await loadAssets(f => { S.loading = f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); text(ctx, 'MUSTERING…', W / 2, H / 2 - 10, { align: 'center', color: DIM }); ctx.fillStyle = GOLD; ctx.fillRect(W / 2 - 60, H / 2 + 6, Math.round(120 * f), 1); });
+  await loadAssets(f => { S.loading = f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); text(ctx, 'MUSTERING…', W / 2, H / 2 - 10, { align: 'center', color: DIM }); ctx.fillStyle = GOLD; ctx.fillRect(W / 2 - 60, H / 2 + 6, Math.round(120 * f), 1); present(); });
   applyOpts();
   S.net.connect();
   const path = location.pathname.slice(1).toUpperCase();
@@ -255,6 +269,7 @@ function loop() {
   resetHits(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   try { frame(dt); } catch (err) { console.error(err); }
+  present();
 }
 function frame(dt: number) {
   if (S.scene === 'title') drawTitle(ctx);

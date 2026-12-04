@@ -12,9 +12,9 @@ import { text as textFn, rich as richFn } from './text';
 const hash = (n: number) => { n = (n ^ 61) ^ (n >>> 16); n += n << 3; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
 export const teamHex = (pid: number, shade = 2) => { const c = ownColour(pid); return c === 'gold' ? ['#69461a', '#9c691d', '#ce9c3c', '#f0c766'][shade] : c === 'bandit' ? '#77513a' : TEAM[(c as number) % TEAM.length][shade]; };
 const atlasName = (id: string) => id === 'palisade' ? 'Palisade & Bolt-thrower' : CARD[id].name;
-const ENTOURAGE: Record<string, string> = { wizard: 'Acolyte', priest: 'Acolyte', necro: 'Undead', hound: 'Handler' };
+export const ENTOURAGE: Record<string, string> = { wizard: 'Acolyte', priest: 'Acolyte', necro: 'Undead', hound: 'Handler' };
 const POSE: Record<string, string[]> = { line: ['Thrust', 'Low spear'], sword: ['Swing', 'High sword', 'Level sword'], shot: ['Recoil'] };
-const poseFor = (id: string) => ['levy', 'halberd', 'shieldwall'].includes(id) ? POSE.line : ['greatsword', 'flagellant'].includes(id) ? POSE.sword : ['xbow', 'handgun'].includes(id) ? POSE.shot : null;
+export const poseFor = (id: string) => ['levy', 'halberd', 'shieldwall'].includes(id) ? POSE.line : ['greatsword', 'flagellant'].includes(id) ? POSE.sword : ['xbow', 'handgun'].includes(id) ? POSE.shot : null;
 
 export interface Drawn { id: number; x: number; y: number; r: number; owner: number; card: string }
 export let drawn: Drawn[] = [];

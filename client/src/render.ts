@@ -201,7 +201,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadVie
     // hover tag
     if (main) sprites.push({ y: 9998, draw: () => {
       const hv = Math.hypot(S.mouse.x - p.x, S.mouse.y - p.y) < r && nearestHover() === s.id;
-      if (hv && !S.mouse.drag) {
+      if (hv && !S.mouse.drag && !(S as any).trailer) {
         const nm = s.bandit ? 'BANDITS' : s.owner === S.you ? 'YOURS' : (S.meta?.names.find((q: any) => q[0] === s.owner)?.[1] ?? '');
         rich(ctx, [[nm + ' ', teamHex(s.owner, 3)], [`${card.name} ×${s.count}`, DIM]], p.x, p.y - 32, { align: 'center', outline: INK });
         if (s.owner !== S.you && S.sel.size) {
@@ -222,7 +222,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadVie
     sprites.push({ y: b.y, draw: () => flag(ctx, b.x, b.y, teamHex(S.you, 3)) });
   }
   // default rally banner
-  if (meta?.me?.banner) { const b = L(meta.me.banner.x, meta.me.banner.y); if (b.x >= 0 && b.x < SW && b.y >= VY && b.y < VY + SH) sprites.push({ y: b.y, draw: () => { flag(ctx, b.x, b.y, teamHex(S.you, 1)); text(ctx, 'RALLY', b.x, b.y + 3, { align: 'center', color: DIM, outline: INK }); } }); }
+  if (meta?.me?.banner && !(S as any).trailer) { const b = L(meta.me.banner.x, meta.me.banner.y); if (b.x >= 0 && b.x < SW && b.y >= VY && b.y < VY + SH) sprites.push({ y: b.y, draw: () => { flag(ctx, b.x, b.y, teamHex(S.you, 1)); text(ctx, 'RALLY', b.x, b.y + 3, { align: 'center', color: DIM, outline: INK }); } }); }
   if (!vis) ctx.filter = FOG_FILTER;
   sprites.sort((a, b) => a.y - b.y).forEach(s => s.draw());
   ctx.filter = 'none';
@@ -258,7 +258,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadVie
     }
   }
 }
-const overKeep = (p: { x: number; y: number }) => Math.abs(S.mouse.x - p.x) < 50 && S.mouse.y < p.y && S.mouse.y > p.y - 110;
+const overKeep = (p: { x: number; y: number }) => !(S as any).trailer && Math.abs(S.mouse.x - p.x) < 50 && S.mouse.y < p.y && S.mouse.y > p.y - 110;
 function counterHint(att: string, def: string) {
   const a = CARD[att], d = CARD[def];
   return (a.traits.includes('brace') && d.klass === 'mounted') || (a.traits.includes('ap') && (d.klass === 'heavy' || d.klass === 'large')) || (a.klass === 'mounted' && (d.range > 40 || d.klass === 'engine')) || (a.traits.includes('cleave') && d.klass === 'light');

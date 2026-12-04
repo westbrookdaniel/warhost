@@ -2,7 +2,8 @@
 import type { ServerWebSocket } from 'bun';
 import { Game, type Player } from '../shared/sim';
 import { botThink } from '../shared/bots';
-import { MATCH, UPGRADES } from '../shared/defs';
+import { CARD, MATCH, UPGRADES } from '../shared/defs';
+const CARD_SIZE = (c: string) => CARD[c].size;
 import { MAP, origin, screenAt } from '../shared/map';
 import { CARD_INDEX, encodeFrame, stanceIndex, type SquadView } from '../shared/protocol';
 import { loadSlotMasks, nearestWalkable } from '../shared/walk';
@@ -260,36 +261,47 @@ function stage(g: Game, k: string) {
     clear(K, true); if (!g.on(K).some(s => s.bandit === 'camp')) g.spawnBandit(MAP[K], 'camp');
     return { camera: K };
   }
+  const army = (pid: number, sc: number, list: [string, number, number, number?][], tx: number, ty: number) =>
+    list.map(([card, x, y, n]) => { const q = put(pid, card, sc, x, y, tx + (x - tx) * 0.25, ty + (y - ty) * 0.25); if (n) { q.count = Math.min(q.count, n); q.hp = q.hp * q.count / CARD_SIZE(card); } return q.id; });
   if (k === 'mine') {
-    // the Baron's mine, lightly held; our host arrives to take it
+    // the Baron's mine (one with its pit in the top right), lightly held; our host arrives to take it
     const baron = g.players.find(p => p.name === 'THE BARON') ?? bots[2];
-    const sc = MAP.filter(s => s.kind === 'mine' && s.outskirtOf !== me.slot).sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[0], M = sc.i;
+    const sc = MAP.filter(s => s.kind === 'mine' && s.outskirtOf !== me.slot).sort((a, b) => (b.feature.x - b.feature.y) - (a.feature.x - a.feature.y))[0], M = sc.i;
     clear(M); const mine = g.mines.find(m => m.screen === M)!; mine.owner = baron.id; mine.cap = 0; mine.capBy = -1;
-    const f = sc.feature, ids: number[] = [];
-    const l = put(baron.id, 'levy', M, f.x, f.y + 60, f.x, f.y + 60); l.count = 5; l.hp = 5 * 19.3;
-    const x = put(baron.id, 'xbow', M, f.x + 60, f.y + 40, f.x + 60, f.y + 40); x.count = 4; x.hp = 4 * 10;
-    for (const [card, dx, dy] of [['knight', -230, 10], ['greatsword', -250, 90], ['halberd', -200, 150]] as const) ids.push(put(me.id, card, M, f.x + dx, f.y + dy, f.x - 10 + dx / 6, f.y + 50 + dy / 3).id);
+    const f = sc.feature;
+    army(baron.id, M, [['levy', f.x - 30, f.y + 70, 5], ['xbow', f.x + 40, f.y + 60, 4], ['halberd', f.x - 80, f.y + 110, 3]], f.x, f.y + 70);
+    const ids = army(me.id, M, [['knight', 70, 140], ['greatsword', 60, 250], ['outrider', 150, 300], ['xbow', 40, 190]], f.x - 60, f.y + 100);
     return { camera: M, ids };
   }
   if (k === 'warlord') {
     const Hd = MAP.filter(s => s.kind === 'shrine').sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[1].i;
     clear(Hd); const w = g.spawnBandit(MAP[Hd], 'warlord'); w.born = g.t - 200; const wx = w.x - origin(Hd).x, wy = w.y - origin(Hd).y;
-    const C = bots[7].id, ids: number[] = [];
-    ids.push(put(me.id, 'knight', Hd, 50, wy - 40, wx - 20, wy - 10).id, put(me.id, 'outrider', Hd, 60, wy + 50, wx - 20, wy + 20).id, put(me.id, 'priest', Hd, 30, wy + 5, wx - 50, wy).id);
-    put(C, 'troll', Hd, 600, wy - 30, wx + 20, wy - 10); put(C, 'greatsword', Hd, 600, wy + 50, wx + 20, wy + 20);
+    const ids = army(me.id, Hd, [['knight', 50, wy - 50], ['outrider', 60, wy + 60], ['priest', 30, wy + 5], ['handgun', 110, wy + 100]], wx - 30, wy);
+    army(bots[7].id, Hd, [['troll', 600, wy - 40], ['greatsword', 600, wy + 50], ['hound', 560, wy + 110]], wx + 30, wy);
     return { camera: Hd, ids };
   }
   if (k === 'blight') {
-    g.t = g.lengthS - 14; g.blight(0);
+    // a field on the inner ring: three lords brawl as the Blight bears down on it
+    g.t = g.tm(470); for (const s of MAP) if (s.ring === 0) g.burnt.add(s.i);
     for (const [i, p] of g.players.entries()) p.glory = 300 + ((i * 7919) % 11) * 70;
     me.glory = 1420; bots[3].glory = 1180; bots[6].glory = 1105;
-    const Cr = MAP.filter(s => s.kind === 'crown')[0].i; clear(Cr);
-    const sides = [[me.id, 70, 120], [bots[3].id, 570, 120], [bots[6].id, 80, 300], [bots[8].id, 560, 300]] as const;
-    const cards = [['knight', 'reiver'], ['greatsword', 'halberd'], ['ogre', 'xbow'], ['troll', 'handgun']];
-    sides.forEach(([pid, x, y], i) => { put(pid, cards[i][0], Cr, x, y, 320, 200); put(pid, cards[i][1], Cr, x + (x < 320 ? 40 : -40), y + 30, 320, 210); });
-    return { camera: Cr };
+    const B = MAP.filter(s => s.kind === 'mine' && s.i !== K).sort((a, b) => near(b, MAP[K]) - near(a, MAP[K]))[0].i; clear(B);
+    const ids = army(me.id, B, [['reiver', 80, 130], ['xbow', 60, 220], ['knight', 120, 290]], 320, 200);
+    army(bots[3].id, B, [['ogre', 560, 140], ['halberd', 580, 240, 6]], 330, 200);
+    army(bots[6].id, B, [['flagellant', 330, 320], ['longbow', 400, 330, 7], ['hound', 260, 330]], 320, 210);
+    return { camera: B, ids };
   }
-  if (k === 'burn') { for (const s of MAP) if (s.ring <= 1) g.burnt.add(s.i); g.log('blight', 'ONLY THE CROWN REMAINS'); return {}; }
+  if (k === 'crown') {
+    // the last seconds at the Crown: four hosts of different sizes
+    g.t = g.lengthS - 11;
+    const Cr = MAP.filter(s => s.kind === 'crown')[0].i; clear(Cr);
+    const ids = army(me.id, Cr, [['knight', 70, 110], ['greatsword', 60, 190], ['xbow', 40, 260], ['priest', 110, 300]], 320, 200);
+    army(bots[3].id, Cr, [['troll', 580, 110], ['handgun', 600, 170, 6]], 330, 190);
+    army(bots[6].id, Cr, [['halberd', 520, 300], ['shieldwall', 580, 260], ['longbow', 600, 320, 6]], 330, 210);
+    army(bots[8].id, Cr, [['outrider', 330, 320, 3]], 320, 220);
+    return { camera: Cr, ids };
+  }
+  if (k === 'burn') { for (const s of MAP) if (s.ring <= 1) g.burnt.add(s.i); g.log('blight', 'THE BLIGHT TAKES THE FIELDS'); return {}; }
   return {};
 }
 console.log(`warhost on :${PORT}`);

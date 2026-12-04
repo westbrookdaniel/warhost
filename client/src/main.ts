@@ -83,7 +83,6 @@ S.net.on(m => {
       if (S.herald.length > 30) S.herald.splice(0, 10);
       // glory pops for own gains
       const pg = (S as any).prevGlory ?? m.me.glory; const dg = m.me.glory - pg; (S as any).prevGlory = m.me.glory;
-      if (dg >= 3) { const o = origin(S.camera); S.pops.push({ x: o.x + SW / 2, y: o.y + 60, text: `+${Math.round(dg)} GLORY`, color: GOLD, t: now() }); }
       // keep under attack -> alert
       const k = m.keeps.find((k: number[]) => k[0] === S.you);
       if (k && k[4] < ((S as any).lastKeepHp ?? 1) - 0.02 && now() - ((S as any).keepAlertT ?? -99) > 12) { (S as any).keepAlertT = now(); S.alerts.push({ screen: k[1], kind: 'keep', t: now() }); sfxHorn(-0.3); S.herald.push({ text: 'YOUR KEEP IS UNDER ATTACK', you: true, t: now() }); }

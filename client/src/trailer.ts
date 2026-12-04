@@ -1,7 +1,8 @@
 // Trailer director (/?trailer, recorded by tools/trailer.ts). Drives the real client and a stepped server room
-// through a scripted cut, always one screen at a time: your keep as the console slides in, muster/select/attack,
-// then dithered wipes with a caption into taking the Baron's mine, the warlord, and the Crown as the Blight
-// closes; a slow push toward the clock, then the logo and PLAY NOW. Sound renders offline on the film's clock.
+// through a scripted cut, one screen at a time: close in on your keep (no console) to muster/select/attack, then
+// dithered caption wipes into taking the Baron's mine (the camera pulls back and the console slides in as the
+// fighting starts), the warlord, a field the Blight swallows, and the last seconds at the Crown; then the logo
+// and PLAY NOW. The score darkens and adds a layer at every cut; sound renders offline on the film's clock.
 import { MATCH } from '../../shared/defs';
 import { N, origin, SW, SH } from '../../shared/map';
 import { S, W, H, TOP, BOT, VY } from './state';
@@ -11,7 +12,7 @@ import { drawHud } from './hud';
 import { drawSkirmish } from './skirmish';
 import { setView, tickView, toCanvas } from './view';
 import { text, BONE, GOLD, INK } from './text';
-import { useOfflineAudio, renderOfflineAudio, musicTick, sfxDrum, sfxBoom, sfxHorn, sfxOrder } from './audio';
+import { useOfflineAudio, renderOfflineAudio, trailerScore, sfxDrum, sfxBoom, sfxHorn, sfxOrder, sfxMuster } from './audio';
 
 const FPS = 60, AUDIO_S = 80;
 let T = 0, ticks = 0, K = 0, endT = -1, started = false, END = 75;
@@ -41,9 +42,9 @@ function tickCursor() {
 const click = (c = GOLD) => cur.fx.push({ x: cur.x, y: cur.y, t: T, c });
 const ARROW = ['X.........', 'XX........', 'XOX.......', 'XOOX......', 'XOOOX.....', 'XOOOOX....', 'XOOOOOX...', 'XOOOOOOX..', 'XOOOOXXXX.', 'XOOXOX....', 'XOX.XOX...', 'XX..XOX...', 'X....XOX..', '.....XX...'];
 function drawCursor(ctx: CanvasRenderingContext2D) {
-  for (const f of cur.fx) { const a = (T - f.t) / 0.35; if (a > 1) continue; ctx.strokeStyle = f.c; ctx.globalAlpha = 1 - a; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(Math.round(f.x) + 0.5, Math.round(f.y) + 0.5, 3 + a * 12, 2 + a * 7, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+  for (const f0 of cur.fx) { const a = (T - f0.t) / 0.35; if (a > 1) continue; const f = { ...f0, ...Z(f0) }; ctx.strokeStyle = f.c; ctx.globalAlpha = 1 - a; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(Math.round(f.x) + 0.5, Math.round(f.y) + 0.5, 3 + a * 12, 2 + a * 7, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   if (!cur.on) return;
-  const x0 = Math.round(cur.x), y0 = Math.round(cur.y);
+  const zp = Z(cur), x0 = Math.round(zp.x), y0 = Math.round(zp.y);
   ARROW.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; ctx.fillStyle = ch === 'X' ? INK : BONE; ctx.fillRect(x0 + x, y0 + y, 1, 1); }));
 }
 
@@ -52,25 +53,33 @@ type Cue = { t: number; fn: () => void | Promise<void>; done?: boolean };
 const own = () => S.net.view(0.1).squads.filter(s => s.owner === S.you);
 const bust = (i: number) => ({ x: 92 + i * 44 + 24, y: H - BOT + 22 });
 const nowS = () => (performance.now() - S.t0) / 1000;
-// wipe out at a, caption until b, wipe in at b
-const CUTS = [{ a: 8.2, text: 'SEIZE THE MINES' }, { a: 19.4, text: 'HUNT THE WARLORD' }, { a: 30.0, text: 'OUTLAST THE BLIGHT' }];
-const WIPE = 0.7, HOLD = 1.5;
-let strikePlan: string[] = [], burnT = -1;
+// wipe out at a, caption, wipe in
+const CUTS = [{ a: 7.6, text: 'SEIZE THE MINES' }, { a: 19.4, text: 'HUNT THE WARLORD' }, { a: 29.6, text: 'OUTLAST THE BLIGHT' }, { a: 40.2, text: 'EARN THE GLORY' }];
+const WIPE = 0.7, HOLD = 1.5, IN = (i: number) => CUTS[i].a + WIPE + HOLD + WIPE;
+let strikePlan: string[] = [], burnT = -1, scene = 'base', pullT = -1;
+// close framing: zoom about a world-canvas point; eased back to 1 once the mine fight starts
+let zoom = 1.32, zc = { x: W / 2, y: VY + SH / 2 };
+const Z = (p: { x: number; y: number }) => ({ x: zc.x + (p.x - zc.x) * zoom, y: zc.y + (p.y - zc.y) * zoom });
+const unZ = (p: { x: number; y: number }) => ({ x: zc.x + (p.x - zc.x) / zoom, y: zc.y + (p.y - zc.y) / zoom });
+const into = async (k: string, preroll: number, plan: string[]) => {
+  S.sel.clear(); cur.on = false; const i = await stage(k, preroll); scene = k;
+  setView(1, { camera: i.camera }); S.zoomAnim = null; for (const id of i.ids ?? []) S.sel.add(id); strikePlan = plan;
+};
 const cues: Cue[] = [
-  { t: 0, fn: async () => { const i = await stage('base'); K = i.camera; setView(1, { camera: K }); S.zoomAnim = null; } },
-  { t: 1.6, fn: () => { cur.on = true; cur.x = W / 2 + 80; cur.y = VY + 250; moveTo(bust(2).x, bust(2).y, 0.6); } },
-  { t: 2.3, fn: () => { click(); (S as any).muster(2); moveTo(bust(0).x, bust(0).y, 0.45); } },
-  { t: 2.9, fn: () => { click(); (S as any).muster(0); moveTo(bust(1).x, bust(1).y, 0.4); } },
-  { t: 3.45, fn: () => { click(); (S as any).muster(1); moveTo(W / 2, VY + 200, 0.6); } },
-  { t: 4.5, fn: () => { const b = boxOf(); moveTo(b.x0, b.y0, 0.45); } },
-  { t: 5.0, fn: () => { S.mouse.drag = { x: cur.x, y: cur.y }; const b = boxOf(); moveTo(b.x1, b.y1, 0.65); } },
-  { t: 5.7, fn: () => { S.mouse.drag = null; S.sel.clear(); for (const d of drawn) if (d.owner === S.you) S.sel.add(d.id); } },
-  { t: 5.95, fn: () => { const c = camp(); if (c) { const p = toCanvas(c.x, c.y); moveTo(p.x, p.y - 4, 0.5); } } },
-  { t: 6.55, fn: () => { const c = camp(); click('#ec6960'); if (c) { S.net.cmd({ k: 'order', ids: [...S.sel], target: c.id }); sfxOrder(); S.pops.push({ x: c.x, y: c.y, text: 'ATTACK!', color: '#ec6960', t: nowS() }); } } },
-  { t: CUTS[0].a + WIPE, fn: async () => { cur.on = false; S.sel.clear(); const i = await stage('mine', 20); setView(1, { camera: i.camera }); S.zoomAnim = null; for (const id of i.ids ?? []) S.sel.add(id); strikePlan = ['perfect', 'good']; } },
-  { t: CUTS[1].a + WIPE, fn: async () => { S.sel.clear(); const i = await stage('warlord', 50); setView(1, { camera: i.camera }); S.zoomAnim = null; for (const id of i.ids ?? []) S.sel.add(id); strikePlan = ['miss', 'perfect', 'good', 'perfect']; } },
-  { t: CUTS[2].a + WIPE, fn: async () => { S.sel.clear(); const i = await stage('blight', 20); setView(1, { camera: i.camera }); S.zoomAnim = null; strikePlan = ['good', 'perfect', 'miss', 'perfect']; } },
-  { t: CUTS[2].a + WIPE + HOLD + WIPE + 4.2, fn: async () => { burnT = T; await stage('burn'); sfxBoom(0); } },
+  { t: 0, fn: async () => { const i = await stage('base'); K = i.camera; setView(1, { camera: K }); S.zoomAnim = null; const k = S.meta?.me?.keep; if (k) { const o = origin(K); zc = { x: Math.min(W - 170, Math.max(170, k.x - o.x + 110)), y: VY + Math.min(SH - 120, Math.max(120, k.y - o.y + 60)) }; } } },
+  { t: 1.2, fn: () => { (S as any).muster(2); } },
+  { t: 1.65, fn: () => { (S as any).muster(0); } },
+  { t: 2.1, fn: () => { (S as any).muster(5); } },
+  { t: 3.3, fn: () => { cur.on = true; const p = unZ({ x: W / 2 + 120, y: H - 60 }); cur.x = p.x; cur.y = p.y; const b = boxOf(); moveTo(b.x0, b.y0, 0.5); } },
+  { t: 3.9, fn: () => { S.mouse.drag = { x: cur.x, y: cur.y }; const b = boxOf(); moveTo(b.x1, b.y1, 0.65); } },
+  { t: 4.6, fn: () => { S.mouse.drag = null; S.sel.clear(); for (const d of drawn) if (d.owner === S.you) S.sel.add(d.id); sfxOrder(); } },
+  { t: 4.85, fn: () => { const c = camp(); if (c) { const p = toCanvas(c.x, c.y); moveTo(p.x, p.y - 4, 0.5); } } },
+  { t: 5.45, fn: () => { const c = camp(); click('#ec6960'); if (c) { S.net.cmd({ k: 'order', ids: [...S.sel], target: c.id }); S.pops.push({ x: c.x, y: c.y, text: 'ATTACK!', color: '#ec6960', t: nowS() }); sfxOrder(); } } },
+  { t: CUTS[0].a + WIPE, fn: async () => { await into('mine', 10, ['perfect', 'good']); zc = { x: W / 2 + 90, y: VY + SH / 2 - 30 }; } },
+  { t: CUTS[1].a + WIPE, fn: async () => { await into('warlord', 50, ['miss', 'perfect', 'good', 'perfect']); } },
+  { t: CUTS[2].a + WIPE, fn: async () => { await into('blight', 30, ['good', 'perfect', 'miss']); } },
+  { t: IN(2) + 4.0, fn: async () => { burnT = T; await stage('burn'); sfxBoom(0); sfxBoom(0.4); } },
+  { t: CUTS[3].a + WIPE, fn: async () => { await into('crown', 30, ['perfect', 'good', 'perfect', 'miss', 'perfect']); } },
 ];
 function boxOf() {
   const pts = own().map(s => toCanvas(s.x, s.y));
@@ -146,11 +155,14 @@ function game(ctx: CanvasRenderingContext2D, dt: number, hudK: number, shake: nu
   tickView(dt);
   const view = S.net.view(0.1);
   { const o = origin(S.camera); (S as any).ownFightHere = view.squads.some(s => s.owner === S.you && s.fighting && s.x >= o.x && s.x < o.x + SW && s.y >= o.y && s.y < o.y + SH); }
-  const any = view.squads.some(s => s.fighting && Math.floor(s.y / SH) * N + Math.floor(s.x / SW) === S.camera);
-  musicTick(S.net.serverNow(), any ? 0.85 : 0.45);
   const sx = shake ? Math.round((Math.random() - .5) * 2 * shake) : 0, sy = shake ? Math.round((Math.random() - .5) * 2 * shake) : 0;
   ctx.save(); ctx.translate(sx, sy); drawWorld(ctx, view.squads, view.time); ctx.restore();
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, H - BOT, W, BOT);
+  // close framing: the world fills the whole frame, bars and all, until the camera pulls back
+  if (zoom > 1.001) {
+    tctx.clearRect(0, 0, W, H); tctx.drawImage(ctx.canvas, 0, VY, W, SH, 0, VY, W, SH);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(zc.x, zc.y); ctx.scale(zoom, zoom); ctx.translate(-zc.x, -zc.y); ctx.drawImage(tmp, 0, VY, W, SH, 0, VY, W, SH); ctx.restore();
+  } else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, H - BOT, W, BOT); }
   if (hudK > 0) {
     hctx.clearRect(0, 0, W, H); drawHud(hctx, view.squads);
     const k = easeOut(hudK);
@@ -158,13 +170,7 @@ function game(ctx: CanvasRenderingContext2D, dt: number, hudK: number, shake: nu
     ctx.drawImage(hudCv, 0, H - BOT, W, BOT, 0, H - BOT + Math.round((1 - k) * BOT), W, BOT);
   }
   strikeTick();
-}
-// slow push toward the clock: frame scaled about a point that drifts from centre toward the timer
-function push(ctx: CanvasRenderingContext2D, z: number, f: number, shake: number) {
-  tctx.clearRect(0, 0, W, H); tctx.drawImage(ctx.canvas, 0, 0);
-  const px = W / 2, py = H / 2 + (8 - H / 2) * f, sx = shake ? (Math.random() - .5) * 2 * shake : 0, sy = shake ? (Math.random() - .5) * 2 * shake : 0;
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(px + sx), Math.round(py + sy)); ctx.scale(z, z); ctx.translate(-px, -py); ctx.drawImage(tmp, 0, 0); ctx.restore();
+  return view;
 }
 const sounded = new Set<string>();
 const once = (k: string, fn: () => void) => { if (!sounded.has(k)) { sounded.add(k); fn(); } };
@@ -172,7 +178,9 @@ const once = (k: string, fn: () => void) => { if (!sounded.has(k)) { sounded.add
 export function trailerDraw(ctx: CanvasRenderingContext2D, dt: number) {
   if (!started) return;
   tickCursor();
-  if (endT < 0 && (S.meta?.phase === 'ended' || (burnT >= 0 && (S.meta?.len ?? 600) - S.net.serverNow() < 0.45))) { endT = T; END = T + 6.2; }
+  const level = CUTS.filter(c => T >= c.a + WIPE).length;
+  trailerScore(endT >= 0 ? 4 : level);
+  if (endT < 0 && (S.meta?.phase === 'ended' || (scene === 'crown' && (S.meta?.len ?? 600) - S.net.serverNow() < 0.45))) { endT = T; END = T + 6.4; }
   if (endT >= 0 && T > endT + WIPE) {
     // ---- the end card: the logo, and the invitation
     once('logo', () => { sfxBoom(0); sfxDrum(3); });
@@ -184,19 +192,17 @@ export function trailerDraw(ctx: CanvasRenderingContext2D, dt: number) {
     black(ctx, seg(END - 1, END));
     return;
   }
-  // ---- the game, one screen at a time
-  const hudK = seg(0.3, 1.3);
+  // the pull-back: once our host meets the Baron's men, ease out to the full screen and bring in the console
+  if (scene === 'mine' && pullT < 0 && T > IN(0) + 0.4 && (S as any).ownFightHere) pullT = T;
+  if (pullT >= 0) zoom = 1 + 0.32 * (1 - ease((T - pullT) / 1.8));
+  const hudK = pullT >= 0 ? seg(pullT + 0.6, pullT + 1.6) : 0;
+  // the Blight: the ground trembles, then the field dies under them
   let shake = 0;
-  if (burnT < 0) { const t0 = cues[cues.length - 1].t; if (T > t0 - 2.5) shake = (T - (t0 - 2.5)) / 2.5 * 2.5; }
-  else if (T - burnT < 0.8) shake = 4 * (1 - (T - burnT) / 0.8);
+  if (scene === 'blight' && burnT < 0) { const t0 = IN(2) + 4.0; if (T > t0 - 2.6) shake = (T - (t0 - 2.6)) / 2.6 * 2.5; }
+  else if (burnT >= 0 && T - burnT < 0.9) shake = 4.5 * (1 - (T - burnT) / 0.9);
   game(ctx, dt, hudK, shake);
+  if (burnT >= 0 && T - burnT < 0.7) { ctx.fillStyle = `rgba(150,60,20,${0.45 * (1 - (T - burnT) / 0.7)})`; ctx.fillRect(0, VY, W, SH); }
   if (T < 0.8) black(ctx, 1 - seg(0, 0.8));
-  // the slow push toward the clock through the last seconds
-  const pushA = burnT >= 0 ? burnT + 0.6 : 1e9;
-  if (T > pushA) {
-    const left = (S.meta?.len ?? 600) - (S.meta?.time ?? 0), f = ease(clamp((T - pushA) / 8));
-    push(ctx, 1 + f * 0.3, f, Math.max(0, 5 - left) * 0.35);
-  }
   drawCursor(ctx);
   // captions between scenes
   for (const c of CUTS) {

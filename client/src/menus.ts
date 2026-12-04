@@ -26,10 +26,10 @@ function parade(ctx: CanvasRenderingContext2D, t: number) {
   const h = (k: number, s: number) => { let n = Math.imul(k * 2654435761 + s * 40503, 2246822519) ^ (k >>> 3); n = Math.imul(n ^ (n >>> 15), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   const pick = (k: number, s: number) => MARCHERS[Math.floor(h(k, s) * MARCHERS.length)];
   ctx.save(); ctx.beginPath(); ctx.rect(0, H - 46, W, 46); ctx.clip();
-  // one skirmish at a time: two companies close from opposite edges, clash, the loser falls, the winner marches on
-  const P = 30, FIGHT = 4.5;
-  {
-    const k = Math.floor(t / P), lt = t - k * P, foot = H - 14, kk = k;
+  // two rows, each staging one skirmish at a time: two companies close from opposite edges, clash, the loser falls, the winner marches on
+  const P = 34, FIGHT = 4.5;
+  for (const lane of [0, 1]) {
+    const lt0 = t + lane * P / 2, k = Math.floor(lt0 / P), lt = lt0 - k * P, foot = lane ? H - 5 : H - 21, kk = k * 2 + lane;
     const side = [0, 1].map(j => { const [name, speed] = pick(kk, 11 + j), w = unitRects[name]?.[2] ?? 16;
       return { name, w, v: Math.min(speed, 44), team: Math.floor(h(kk, 21 + j) * 20), n: speed > 40 ? 2 + Math.floor(h(kk, 31 + j) * 2) : speed < 20 ? 2 : 3 + Math.floor(h(kk, 31 + j) * 2) }; });
     const tm = (W + 20) / (side[0].v + side[1].v), mx = -10 + side[0].v * tm, win = h(kk, 41) < 0.5 ? 0 : 1, end = tm + FIGHT;

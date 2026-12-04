@@ -22,18 +22,18 @@ export function drawTitle(ctx: CanvasRenderingContext2D) {
   backdrop(ctx);
   const logo = img.logo;
   // logo + menu as one block, centred on the painting
-  const lh = logo.height, rows = 7, rh = 16, gap = 30, top = Math.round(VY + (VIEW_H - (lh + gap + rows * rh)) / 2);
+  const lh = logo.height, rows = 7, rh = 16, gap = 30, sep = 12, top = Math.round(VY + (VIEW_H - (lh + gap + rows * rh + 3 * sep)) / 2);
   ctx.drawImage(logo, Math.round((W - logo.width) / 2), top);
   let y = top + lh + gap;
-  word(ctx, 'TUTORIAL', W / 2, y, () => go('tutorial'), { align: 'center', color: S.seen.tutorial ? undefined : GOLD }); y += rh;
-  word(ctx, 'PRACTICE WITH BOTS', W / 2, y, () => go('practice'), { align: 'center' }); y += 13;
+  word(ctx, 'TUTORIAL', W / 2, y, () => go('tutorial'), { align: 'center', color: S.seen.tutorial ? undefined : GOLD }); y += rh + sep;
+  word(ctx, 'PLAY WITH BOTS', W / 2, y, () => go('practice'), { align: 'center' }); y += 13;
   { const o = S.opts, lv = BOT_LEVELS[o.botLevel].name, hw = 48;
     word(ctx, '<', W / 2 - hw, y, () => { o.botLevel = Math.max(0, o.botLevel - 1); saveOpts(); }, { align: 'center' });
     text(ctx, lv, W / 2, y, { align: 'center', color: o.botLevel >= 3 ? RED : DIM, outline: INK });
     word(ctx, '>', W / 2 + hw, y, () => { o.botLevel = Math.min(4, o.botLevel + 1); saveOpts(); }, { align: 'center' }); }
-  y += rh + 3;
+  y += rh + sep;
   word(ctx, 'CREATE A ROOM', W / 2, y, () => { S.scene = 'create'; S.editing = ''; }, { align: 'center' }); y += 16;
-  word(ctx, 'JOIN A ROOM', W / 2, y, () => { S.scene = 'join'; S.code = ''; S.editing = 'code'; }, { align: 'center' }); y += 16;
+  word(ctx, 'JOIN A ROOM', W / 2, y, () => { S.scene = 'join'; S.code = ''; S.editing = 'code'; }, { align: 'center' }); y += 16 + sep;
   word(ctx, 'OPTIONS', W / 2, y, () => { S.back = 'title'; S.scene = 'options'; }, { align: 'center' }); y += 16;
   word(ctx, 'CREDITS', W / 2, y, () => { S.scene = 'credits'; }, { align: 'center' });
   errLine(ctx);

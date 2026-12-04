@@ -1,0 +1,2336 @@
+{
+  "size": [
+    640,
+    360
+  ],
+  "slots": [
+    {
+      "slot": 0,
+      "image": "keep-e-1.png",
+      "mask": "keep-e-1-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 509,
+          "y": 279
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 1,
+      "image": "approach-sw.png",
+      "mask": "approach-sw-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "gatehouse": {
+          "x": 320,
+          "y": 173
+        },
+        "refoundSite": {
+          "x": 184,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "image": "keep-s-1.png",
+      "mask": "keep-s-1-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 534,
+          "y": 73
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 3,
+      "image": "keep-s-2.png",
+      "mask": "keep-s-2-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 533,
+          "y": 261
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 4,
+      "image": "keep-s-1.png",
+      "mask": "keep-s-1-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 534,
+          "y": 73
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 5,
+      "image": "keep-s-2.png",
+      "mask": "keep-s-2-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 533,
+          "y": 261
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 6,
+      "image": "hold-s.png",
+      "mask": "hold-s-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "banditFort": {
+          "x": 387,
+          "y": 100
+        },
+        "banditCamp": {
+          "x": 387,
+          "y": 100
+        },
+        "refoundSite": {
+          "x": 186,
+          "y": 170
+        }
+      }
+    },
+    {
+      "slot": 7,
+      "image": "keep-s-1.png",
+      "mask": "keep-s-1-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 534,
+          "y": 73
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 8,
+      "image": "hold-e.png",
+      "mask": "hold-e-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "banditFort": {
+          "x": 182,
+          "y": 160
+        },
+        "banditCamp": {
+          "x": 182,
+          "y": 160
+        },
+        "refoundSite": {
+          "x": 423,
+          "y": 137
+        }
+      }
+    },
+    {
+      "slot": 9,
+      "image": "outskirt-4.png",
+      "mask": "outskirt-4-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 487,
+          "y": 274
+        },
+        "mineFlag": {
+          "x": 433,
+          "y": 311
+        },
+        "refoundSite": {
+          "x": 203,
+          "y": 225
+        }
+      }
+    },
+    {
+      "slot": 10,
+      "image": "outskirt-1-ford.png",
+      "mask": "outskirt-1-ford-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "ford"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 105,
+          "y": 176
+        },
+        "mineFlag": {
+          "x": 146,
+          "y": 173
+        },
+        "refoundSite": {
+          "x": 472,
+          "y": 137
+        }
+      }
+    },
+    {
+      "slot": 11,
+      "image": "outskirt-3-ford.png",
+      "mask": "outskirt-3-ford-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "ford"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 502,
+          "y": 83
+        },
+        "mineFlag": {
+          "x": 472,
+          "y": 95
+        },
+        "refoundSite": {
+          "x": 441,
+          "y": 247
+        }
+      }
+    },
+    {
+      "slot": 12,
+      "image": "outskirt-2.png",
+      "mask": "outskirt-2-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 207,
+          "y": 241
+        },
+        "mineFlag": {
+          "x": 181,
+          "y": 259
+        },
+        "refoundSite": {
+          "x": 454,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 13,
+      "image": "outskirt-1-ford.png",
+      "mask": "outskirt-1-ford-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "ford"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 105,
+          "y": 176
+        },
+        "mineFlag": {
+          "x": 146,
+          "y": 173
+        },
+        "refoundSite": {
+          "x": 472,
+          "y": 137
+        }
+      }
+    },
+    {
+      "slot": 14,
+      "image": "outskirt-3.png",
+      "mask": "outskirt-3-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 137,
+          "y": 83
+        },
+        "mineFlag": {
+          "x": 167,
+          "y": 95
+        },
+        "refoundSite": {
+          "x": 198,
+          "y": 247
+        }
+      }
+    },
+    {
+      "slot": 15,
+      "image": "approach-nw.png",
+      "mask": "approach-nw-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "gatehouse": {
+          "x": 310,
+          "y": 103
+        },
+        "refoundSite": {
+          "x": 411,
+          "y": 215
+        }
+      }
+    },
+    {
+      "slot": 16,
+      "image": "keep-e-2.png",
+      "mask": "keep-e-2-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 541,
+          "y": 64
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 17,
+      "image": "outskirt-2.png",
+      "mask": "outskirt-2-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 432,
+          "y": 241
+        },
+        "mineFlag": {
+          "x": 458,
+          "y": 259
+        },
+        "refoundSite": {
+          "x": 185,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 18,
+      "image": "mine-ensw-1.png",
+      "mask": "mine-ensw-1-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "ford"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 450,
+          "y": 112
+        },
+        "mineFlag": {
+          "x": 556,
+          "y": 104
+        },
+        "refoundSite": {
+          "x": 180,
+          "y": 242
+        }
+      }
+    },
+    {
+      "slot": 19,
+      "image": "shrine-s.png",
+      "mask": "shrine-s-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "ford"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "bridge"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "shrineCentre": {
+          "x": 320,
+          "y": 189
+        },
+        "brazierAnchors": [
+          {
+            "x": 343,
+            "y": 165
+          },
+          {
+            "x": 374,
+            "y": 176
+          },
+          {
+            "x": 374,
+            "y": 197
+          },
+          {
+            "x": 343,
+            "y": 207
+          },
+          {
+            "x": 297,
+            "y": 207
+          },
+          {
+            "x": 266,
+            "y": 197
+          },
+          {
+            "x": 266,
+            "y": 176
+          },
+          {
+            "x": 297,
+            "y": 165
+          }
+        ],
+        "refoundSite": {
+          "x": 493,
+          "y": 256
+        }
+      }
+    },
+    {
+      "slot": 20,
+      "image": "mine-enw.png",
+      "mask": "mine-enw-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 206,
+          "y": 255
+        },
+        "mineFlag": {
+          "x": 310,
+          "y": 211
+        },
+        "refoundSite": {
+          "x": 478,
+          "y": 251
+        }
+      }
+    },
+    {
+      "slot": 21,
+      "image": "mine-ensw-1.png",
+      "mask": "mine-ensw-1-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "ford"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 189,
+          "y": 112
+        },
+        "mineFlag": {
+          "x": 83,
+          "y": 104
+        },
+        "refoundSite": {
+          "x": 459,
+          "y": 242
+        }
+      }
+    },
+    {
+      "slot": 22,
+      "image": "outskirt-4.png",
+      "mask": "outskirt-4-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 152,
+          "y": 274
+        },
+        "mineFlag": {
+          "x": 206,
+          "y": 311
+        },
+        "refoundSite": {
+          "x": 436,
+          "y": 225
+        }
+      }
+    },
+    {
+      "slot": 23,
+      "image": "keep-w-1.png",
+      "mask": "keep-w-1-mask.png",
+      "flip": false,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 534,
+          "y": 81
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 24,
+      "image": "keep-e-1.png",
+      "mask": "keep-e-1-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 509,
+          "y": 279
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 25,
+      "image": "outskirt-4.png",
+      "mask": "outskirt-4-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 487,
+          "y": 274
+        },
+        "mineFlag": {
+          "x": 433,
+          "y": 311
+        },
+        "refoundSite": {
+          "x": 203,
+          "y": 225
+        }
+      }
+    },
+    {
+      "slot": 26,
+      "image": "mine-nsw.png",
+      "mask": "mine-nsw-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 464,
+          "y": 194
+        },
+        "mineFlag": {
+          "x": 484,
+          "y": 290
+        },
+        "refoundSite": {
+          "x": 150,
+          "y": 116
+        }
+      }
+    },
+    {
+      "slot": 27,
+      "image": "crown-nw.png",
+      "mask": "crown-nw-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "bridge"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "crownApproach": {
+          "x": 548,
+          "y": 319
+        }
+      }
+    },
+    {
+      "slot": 28,
+      "image": "crown-ne.png",
+      "mask": "crown-ne-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "bridge"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "crownApproach": {
+          "x": 84,
+          "y": 310
+        },
+        "crownStone": {
+          "x": 35,
+          "y": 354
+        }
+      }
+    },
+    {
+      "slot": 29,
+      "image": "shrine-w.png",
+      "mask": "shrine-w-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "bridge"
+        }
+      },
+      "features": {
+        "shrineCentre": {
+          "x": 171,
+          "y": 121
+        },
+        "brazierAnchors": [
+          {
+            "x": 189,
+            "y": 106
+          },
+          {
+            "x": 216,
+            "y": 115
+          },
+          {
+            "x": 216,
+            "y": 127
+          },
+          {
+            "x": 189,
+            "y": 136
+          },
+          {
+            "x": 151,
+            "y": 136
+          },
+          {
+            "x": 124,
+            "y": 127
+          },
+          {
+            "x": 124,
+            "y": 115
+          },
+          {
+            "x": 151,
+            "y": 106
+          }
+        ],
+        "refoundSite": {
+          "x": 454,
+          "y": 272
+        }
+      }
+    },
+    {
+      "slot": 30,
+      "image": "outskirt-3.png",
+      "mask": "outskirt-3-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 502,
+          "y": 83
+        },
+        "mineFlag": {
+          "x": 472,
+          "y": 95
+        },
+        "refoundSite": {
+          "x": 441,
+          "y": 247
+        }
+      }
+    },
+    {
+      "slot": 31,
+      "image": "keep-w-2.png",
+      "mask": "keep-w-2-mask.png",
+      "flip": false,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 529,
+          "y": 279
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 32,
+      "image": "keep-e-2.png",
+      "mask": "keep-e-2-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 541,
+          "y": 64
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 33,
+      "image": "outskirt-1.png",
+      "mask": "outskirt-1-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 105,
+          "y": 176
+        },
+        "mineFlag": {
+          "x": 146,
+          "y": 173
+        },
+        "refoundSite": {
+          "x": 472,
+          "y": 137
+        }
+      }
+    },
+    {
+      "slot": 34,
+      "image": "shrine-w.png",
+      "mask": "shrine-w-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "bridge"
+        }
+      },
+      "features": {
+        "shrineCentre": {
+          "x": 468,
+          "y": 121
+        },
+        "brazierAnchors": [
+          {
+            "x": 450,
+            "y": 106
+          },
+          {
+            "x": 423,
+            "y": 115
+          },
+          {
+            "x": 423,
+            "y": 127
+          },
+          {
+            "x": 450,
+            "y": 136
+          },
+          {
+            "x": 488,
+            "y": 136
+          },
+          {
+            "x": 515,
+            "y": 127
+          },
+          {
+            "x": 515,
+            "y": 115
+          },
+          {
+            "x": 488,
+            "y": 106
+          }
+        ],
+        "refoundSite": {
+          "x": 185,
+          "y": 272
+        }
+      }
+    },
+    {
+      "slot": 35,
+      "image": "crown-sw.png",
+      "mask": "crown-sw-mask.png",
+      "flip": false,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "bridge"
+        },
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "crownApproach": {
+          "x": 523,
+          "y": 94
+        },
+        "oldThrone": {
+          "x": 624,
+          "y": 5
+        }
+      }
+    },
+    {
+      "slot": 36,
+      "image": "crown-se.png",
+      "mask": "crown-se-mask.png",
+      "flip": false,
+      "exits": {
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "bridge"
+        },
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "crownApproach": {
+          "x": 84,
+          "y": 109
+        }
+      }
+    },
+    {
+      "slot": 37,
+      "image": "mine-nsw.png",
+      "mask": "mine-nsw-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 175,
+          "y": 194
+        },
+        "mineFlag": {
+          "x": 155,
+          "y": 290
+        },
+        "refoundSite": {
+          "x": 489,
+          "y": 116
+        }
+      }
+    },
+    {
+      "slot": 38,
+      "image": "outskirt-2.png",
+      "mask": "outskirt-2-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 207,
+          "y": 241
+        },
+        "mineFlag": {
+          "x": 181,
+          "y": 259
+        },
+        "refoundSite": {
+          "x": 454,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 39,
+      "image": "keep-w-1.png",
+      "mask": "keep-w-1-mask.png",
+      "flip": false,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 534,
+          "y": 81
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 40,
+      "image": "keep-e-1.png",
+      "mask": "keep-e-1-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 509,
+          "y": 279
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 41,
+      "image": "outskirt-3.png",
+      "mask": "outskirt-3-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 502,
+          "y": 83
+        },
+        "mineFlag": {
+          "x": 472,
+          "y": 95
+        },
+        "refoundSite": {
+          "x": 441,
+          "y": 247
+        }
+      }
+    },
+    {
+      "slot": 42,
+      "image": "mine-ensw-2.png",
+      "mask": "mine-ensw-2-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 175,
+          "y": 113
+        },
+        "mineFlag": {
+          "x": 298,
+          "y": 180
+        },
+        "refoundSite": {
+          "x": 461,
+          "y": 279
+        }
+      }
+    },
+    {
+      "slot": 43,
+      "image": "mine-esw.png",
+      "mask": "mine-esw-mask.png",
+      "flip": false,
+      "exits": {
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 147,
+          "y": 112
+        },
+        "mineFlag": {
+          "x": 270,
+          "y": 145
+        },
+        "refoundSite": {
+          "x": 443,
+          "y": 244
+        }
+      }
+    },
+    {
+      "slot": 44,
+      "image": "shrine-n.png",
+      "mask": "shrine-n-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "bridge"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "shrineCentre": {
+          "x": 442,
+          "y": 263
+        },
+        "brazierAnchors": [
+          {
+            "x": 468,
+            "y": 231
+          },
+          {
+            "x": 507,
+            "y": 246
+          },
+          {
+            "x": 507,
+            "y": 268
+          },
+          {
+            "x": 468,
+            "y": 283
+          },
+          {
+            "x": 412,
+            "y": 283
+          },
+          {
+            "x": 373,
+            "y": 268
+          },
+          {
+            "x": 373,
+            "y": 246
+          },
+          {
+            "x": 412,
+            "y": 231
+          }
+        ],
+        "refoundSite": {
+          "x": 172,
+          "y": 231
+        }
+      }
+    },
+    {
+      "slot": 45,
+      "image": "mine-ensw-2.png",
+      "mask": "mine-ensw-2-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 464,
+          "y": 113
+        },
+        "mineFlag": {
+          "x": 341,
+          "y": 180
+        },
+        "refoundSite": {
+          "x": 178,
+          "y": 279
+        }
+      }
+    },
+    {
+      "slot": 46,
+      "image": "outskirt-4.png",
+      "mask": "outskirt-4-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 487,
+          "y": 274
+        },
+        "mineFlag": {
+          "x": 433,
+          "y": 311
+        },
+        "refoundSite": {
+          "x": 203,
+          "y": 225
+        }
+      }
+    },
+    {
+      "slot": 47,
+      "image": "keep-w-2.png",
+      "mask": "keep-w-2-mask.png",
+      "flip": false,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 529,
+          "y": 279
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 48,
+      "image": "approach-sw.png",
+      "mask": "approach-sw-mask.png",
+      "flip": true,
+      "exits": {
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "gatehouse": {
+          "x": 319,
+          "y": 173
+        },
+        "refoundSite": {
+          "x": 455,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 49,
+      "image": "outskirt-4.png",
+      "mask": "outskirt-4-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 152,
+          "y": 274
+        },
+        "mineFlag": {
+          "x": 206,
+          "y": 311
+        },
+        "refoundSite": {
+          "x": 436,
+          "y": 225
+        }
+      }
+    },
+    {
+      "slot": 50,
+      "image": "outskirt-2.png",
+      "mask": "outskirt-2-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 207,
+          "y": 241
+        },
+        "mineFlag": {
+          "x": 181,
+          "y": 259
+        },
+        "refoundSite": {
+          "x": 454,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 51,
+      "image": "outskirt-1.png",
+      "mask": "outskirt-1-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 105,
+          "y": 176
+        },
+        "mineFlag": {
+          "x": 146,
+          "y": 173
+        },
+        "refoundSite": {
+          "x": 472,
+          "y": 137
+        }
+      }
+    },
+    {
+      "slot": 52,
+      "image": "outskirt-3.png",
+      "mask": "outskirt-3-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 319,
+          "y": 359,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 137,
+          "y": 83
+        },
+        "mineFlag": {
+          "x": 167,
+          "y": 95
+        },
+        "refoundSite": {
+          "x": 198,
+          "y": 247
+        }
+      }
+    },
+    {
+      "slot": 53,
+      "image": "outskirt-2.png",
+      "mask": "outskirt-2-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 432,
+          "y": 241
+        },
+        "mineFlag": {
+          "x": 458,
+          "y": 259
+        },
+        "refoundSite": {
+          "x": 185,
+          "y": 252
+        }
+      }
+    },
+    {
+      "slot": 54,
+      "image": "outskirt-4.png",
+      "mask": "outskirt-4-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        },
+        "s": {
+          "x": 320,
+          "y": 359,
+          "kind": "road"
+        },
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "pitMine": {
+          "x": 152,
+          "y": 274
+        },
+        "mineFlag": {
+          "x": 206,
+          "y": 311
+        },
+        "refoundSite": {
+          "x": 436,
+          "y": 225
+        }
+      }
+    },
+    {
+      "slot": 55,
+      "image": "hold-e.png",
+      "mask": "hold-e-mask.png",
+      "flip": true,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "banditFort": {
+          "x": 457,
+          "y": 160
+        },
+        "banditCamp": {
+          "x": 457,
+          "y": 160
+        },
+        "refoundSite": {
+          "x": 216,
+          "y": 137
+        }
+      }
+    },
+    {
+      "slot": 56,
+      "image": "keep-n-1.png",
+      "mask": "keep-n-1-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 521,
+          "y": 178
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 57,
+      "image": "hold-n.png",
+      "mask": "hold-n-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "banditFort": {
+          "x": 529,
+          "y": 266
+        },
+        "banditCamp": {
+          "x": 529,
+          "y": 266
+        },
+        "refoundSite": {
+          "x": 170,
+          "y": 170
+        }
+      }
+    },
+    {
+      "slot": 58,
+      "image": "keep-n-2.png",
+      "mask": "keep-n-2-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 527,
+          "y": 261
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 59,
+      "image": "keep-n-1.png",
+      "mask": "keep-n-1-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 521,
+          "y": 178
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 60,
+      "image": "keep-n-2.png",
+      "mask": "keep-n-2-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 527,
+          "y": 261
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 61,
+      "image": "keep-n-1.png",
+      "mask": "keep-n-1-mask.png",
+      "flip": false,
+      "exits": {
+        "n": {
+          "x": 320,
+          "y": 0,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 521,
+          "y": 178
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    },
+    {
+      "slot": 62,
+      "image": "approach-nw.png",
+      "mask": "approach-nw-mask.png",
+      "flip": true,
+      "exits": {
+        "n": {
+          "x": 319,
+          "y": 0,
+          "kind": "road"
+        },
+        "e": {
+          "x": 639,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "gatehouse": {
+          "x": 329,
+          "y": 103
+        },
+        "refoundSite": {
+          "x": 228,
+          "y": 215
+        }
+      }
+    },
+    {
+      "slot": 63,
+      "image": "keep-w-1.png",
+      "mask": "keep-w-1-mask.png",
+      "flip": false,
+      "exits": {
+        "w": {
+          "x": 0,
+          "y": 180,
+          "kind": "road"
+        }
+      },
+      "features": {
+        "keepSite": {
+          "x": 135,
+          "y": 139
+        },
+        "banditCamp": {
+          "x": 534,
+          "y": 81
+        },
+        "refoundSite": {
+          "x": 135,
+          "y": 139
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "image": "terrain.png",
+  "tileSize": 16,
+  "grid": [
+    12,
+    7
+  ],
+  "coordFormat": "[column,row], zero based, top-left",
+  "networkSuffix": "Connected sides clockwise from north. edge/outer suffix names the material side; inner names the grass cutout.",
+  "tiles": {
+    "grass": [
+      0,
+      0
+    ],
+    "mud": [
+      1,
+      0
+    ],
+    "road": [
+      2,
+      0
+    ],
+    "water": [
+      3,
+      0
+    ],
+    "forest-canopy": [
+      4,
+      0
+    ],
+    "cliff": [
+      5,
+      0
+    ],
+    "rocks": [
+      6,
+      0
+    ],
+    "field": [
+      7,
+      0
+    ],
+    "ruins": [
+      8,
+      0
+    ],
+    "bridge-ns": [
+      9,
+      0
+    ],
+    "shrine-base": [
+      10,
+      0
+    ],
+    "courtyard": [
+      11,
+      0
+    ],
+    "leaf-grass": [
+      0,
+      1
+    ],
+    "reeds": [
+      1,
+      1
+    ],
+    "scree": [
+      2,
+      1
+    ],
+    "stubble": [
+      3,
+      1
+    ],
+    "bridge-ew": [
+      4,
+      1
+    ],
+    "road-isolated": [
+      5,
+      1
+    ],
+    "road-n": [
+      6,
+      1
+    ],
+    "road-e": [
+      7,
+      1
+    ],
+    "road-ne": [
+      8,
+      1
+    ],
+    "road-s": [
+      9,
+      1
+    ],
+    "road-ns": [
+      10,
+      1
+    ],
+    "road-es": [
+      11,
+      1
+    ],
+    "road-nes": [
+      0,
+      2
+    ],
+    "road-w": [
+      1,
+      2
+    ],
+    "road-nw": [
+      2,
+      2
+    ],
+    "road-ew": [
+      3,
+      2
+    ],
+    "road-new": [
+      4,
+      2
+    ],
+    "road-sw": [
+      5,
+      2
+    ],
+    "road-nsw": [
+      6,
+      2
+    ],
+    "road-esw": [
+      7,
+      2
+    ],
+    "road-nesw": [
+      8,
+      2
+    ],
+    "road-edge-n": [
+      9,
+      2
+    ],
+    "road-edge-e": [
+      10,
+      2
+    ],
+    "road-edge-s": [
+      11,
+      2
+    ],
+    "road-edge-w": [
+      0,
+      3
+    ],
+    "road-outer-nw": [
+      1,
+      3
+    ],
+    "road-inner-nw": [
+      2,
+      3
+    ],
+    "road-outer-ne": [
+      3,
+      3
+    ],
+    "road-inner-ne": [
+      4,
+      3
+    ],
+    "road-outer-se": [
+      5,
+      3
+    ],
+    "road-inner-se": [
+      6,
+      3
+    ],
+    "road-outer-sw": [
+      7,
+      3
+    ],
+    "road-inner-sw": [
+      8,
+      3
+    ],
+    "water-isolated": [
+      9,
+      3
+    ],
+    "water-n": [
+      10,
+      3
+    ],
+    "water-e": [
+      11,
+      3
+    ],
+    "water-ne": [
+      0,
+      4
+    ],
+    "water-s": [
+      1,
+      4
+    ],
+    "water-ns": [
+      2,
+      4
+    ],
+    "water-es": [
+      3,
+      4
+    ],
+    "water-nes": [
+      4,
+      4
+    ],
+    "water-w": [
+      5,
+      4
+    ],
+    "water-nw": [
+      6,
+      4
+    ],
+    "water-ew": [
+      7,
+      4
+    ],
+    "water-new": [
+      8,
+      4
+    ],
+    "water-sw": [
+      9,
+      4
+    ],
+    "water-nsw": [
+      10,
+      4
+    ],
+    "water-esw": [
+      11,
+      4
+    ],
+    "water-nesw": [
+      0,
+      5
+    ],
+    "water-edge-n": [
+      1,
+      5
+    ],
+    "water-edge-e": [
+      2,
+      5
+    ],
+    "water-edge-s": [
+      3,
+      5
+    ],
+    "water-edge-w": [
+      4,
+      5
+    ],
+    "water-outer-nw": [
+      5,
+      5
+    ],
+    "water-inner-nw": [
+      6,
+      5
+    ],
+    "water-outer-ne": [
+      7,
+      5
+    ],
+    "water-inner-ne": [
+      8,
+      5
+    ],
+    "water-outer-se": [
+      9,
+      5
+    ],
+    "water-inner-se": [
+      10,
+      5
+    ],
+    "water-outer-sw": [
+      11,
+      5
+    ],
+    "water-inner-sw": [
+      0,
+      6
+    ]
+  }
+}

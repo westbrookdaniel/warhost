@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+html,body{height:680px;background:#14110f}
+.sheet{width:640px;height:340px;position:relative;transform-origin:0 0;transform:scale(2);font-family:G;font-size:16px;line-height:10px;text-transform:uppercase;color:#3b2a1a;
+ background:#cbb38a;-webkit-font-smoothing:none}
+.sheet .x{position:absolute;white-space:pre}
+.lane{position:absolute;left:84px;right:12px;height:1px;background:#a88f66}
+.tick{position:absolute;width:1px;background:#a88f66}
+.ev{position:absolute;white-space:pre}
+.mk{position:absolute;width:3px;height:3px;background:#3b2a1a}
+</style>
+<body>
+<div class="sheet" id="s">
+ <div class="x" style="left:12px;top:10px;font-size:32px;line-height:20px">A 14 MINUTE MARCH</div>
+ <div class="x" style="left:12px;top:32px;color:#6b5434">EVERY 90 S SOMETHING WAKES · STAKES CLIMB · HALF THE GLORY COMES AFTER 10:00</div>
+</div>
+<script>
+const S=document.getElementById('s'),X0=84,X1=628,T=14*60,x=t=>Math.round(X0+(X1-X0)*t/T);
+const add=(h)=>S.insertAdjacentHTML('beforeend',h);
+// minute ticks
+for(let m=0;m<=14;m++){add(`<div class="tick" style="left:${x(m*60)}px;top:50px;height:${m%5?236:242}px;${m%5?'opacity:.5':''}"></div>`);
+ if(m%2===0)add(`<div class="x" style="left:${Math.min(x(m*60)-8,598)}px;top:296px">${m}:00</div>`)}
+const lanes=[['OBJECTIVE',64],['FIGHTS',104],['ECONOMY',144],['CHOICES',184],['BLIGHT',224]];
+lanes.forEach(([n,y])=>{add(`<div class="x" style="left:12px;top:${y-4}px;color:#6b5434">${n}</div><div class="lane" style="top:${y}px"></div>`)});
+const ev=(t,y,label,col='#3b2a1a',up=0,fl=0)=>{add(`<div class="mk" style="left:${x(t)-1}px;top:${y-1}px;background:${col}"></div><div class="ev" style="${fl?`right:${640-x(t)+3}px`:`left:${x(t)+3}px`};top:${y-(up?13:-4)}px;color:${col}">${label}</div>`)};
+// objective
+[120,210,300,390,480,570,660,750].forEach((t,i)=>ev(t,64,i===0?'SHRINES WAKE':'',i>3?'#8e1b1b':'#3b2a1a'));
+ev(480,64,'CROWN OPENS','#8e1b1b',1);
+ev(810,64,'','#8e1b1b');
+// fights
+ev(20,104,'BANDITS');ev(90,104,'SHARED MINES',undefined,1);ev(270,104,'WARLORD',undefined,0);ev(570,104,'WARLORD',undefined,0);ev(300,104,'LEADER BOUNTY',undefined,1);ev(840,104,'+30S OVERTIME IF CLOSE','#8e1b1b',1,1);
+// economy
+ev(0,144,'2 G/S');ev(360,144,'×1.5');ev(600,144,'×2','#8e1b1b');ev(780,144,'×3 GOLD','#8e1b1b',0,1);
+// choices
+ev(0,184,'DOCTRINE + 2 WILD');ev(300,184,'MUSTER CALL');ev(600,184,'MUSTER CALL');ev(600,184,'CORONATION OPENS','#8e1b1b',1);
+// blight
+ev(540,224,'ANNOUNCED',undefined,1);ev(600,224,'STEP 1','#8e1b1b');ev(690,224,'STEP 2','#8e1b1b',1);ev(780,224,'STEP 3','#8e1b1b');
+// blight hatch region
+add(`<div style="position:absolute;left:${x(600)}px;width:${x(840)-x(600)}px;top:218px;height:13px;background:repeating-linear-gradient(135deg,#8e1b1b33 0 2px,transparent 2px 4px)"></div>`);
+// intensity curve (target) as pixel bars
+const c=document.createElement('canvas');c.width=X1-X0;c.height=40;c.style.cssText=`position:absolute;left:${X0}px;top:246px`;S.appendChild(c);
+const g=c.getContext('2d');
+for(let i=0;i<c.width;i+=2){const t=i/c.width*T;
+ let v=.25+.1*Math.min(1,t/40)+.18*Math.exp(-(((t%90)-15)**2)/200)*(t>110?1:0)+ (t>480?.12:0)+(t>600?.25*(t-600)/240:0)+.08*Math.sin(t/23);
+ v=Math.max(.12,Math.min(1,v));const h=Math.round(v*38);g.fillStyle=t>600?'#8e1b1b':'#6b5434';g.fillRect(i,40-h,1,h)}
+add(`<div class="x" style="left:12px;top:258px;color:#6b5434">COMBAT</div><div class="x" style="left:12px;top:268px;color:#6b5434">TARGET</div>`);
+add(`<div class="x" style="left:12px;top:318px;color:#6b5434">HARNESS GATES: FIRST FIGHT &lt;40 S · IDLE &lt;35% (&lt;20% AFTER 10:00) · LONGEST QUIET &lt;45 S</div>`);
+</script>
+</body>

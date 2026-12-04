@@ -1,0 +1,523 @@
+{
+  "image": "diegetic.png",
+  "size": [
+    512,
+    540
+  ],
+  "origin": "top-left",
+  "rectFormat": "[x,y,width,height]; right and bottom exclusive",
+  "pivotFormat": "local foot position, y exclusive",
+  "teamRamp": [
+    "#3d0f3d",
+    "#7a1f7a",
+    "#b82eb8",
+    "#f25ef2"
+  ],
+  "keepRanks": [
+    "plain",
+    "gold",
+    "silver",
+    "bronze"
+  ],
+  "keepStates": [
+    "clean",
+    "cracked-smoking",
+    "burning-breached",
+    "ruin"
+  ],
+  "brazierOrder": "1 at NNE, ascending clockwise; place at shrine-ring.brazierAnchors",
+  "frames": {
+    "keep-clean-plain": {
+      "rect": [
+        0,
+        0,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-clean-gold": {
+      "rect": [
+        0,
+        120,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-clean-silver": {
+      "rect": [
+        0,
+        240,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-clean-bronze": {
+      "rect": [
+        0,
+        360,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-cracked-smoking-plain": {
+      "rect": [
+        128,
+        0,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-cracked-smoking-gold": {
+      "rect": [
+        128,
+        120,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-cracked-smoking-silver": {
+      "rect": [
+        128,
+        240,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-cracked-smoking-bronze": {
+      "rect": [
+        128,
+        360,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-burning-breached-plain": {
+      "rect": [
+        256,
+        0,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-burning-breached-gold": {
+      "rect": [
+        256,
+        120,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-burning-breached-silver": {
+      "rect": [
+        256,
+        240,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-burning-breached-bronze": {
+      "rect": [
+        256,
+        360,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-ruin-plain": {
+      "rect": [
+        384,
+        0,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-ruin-gold": {
+      "rect": [
+        384,
+        120,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-ruin-silver": {
+      "rect": [
+        384,
+        240,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "keep-ruin-bronze": {
+      "rect": [
+        384,
+        360,
+        126,
+        118
+      ],
+      "pivot": [
+        63,
+        114
+      ]
+    },
+    "brazier-1-unlit": {
+      "rect": [
+        2,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-1-lit": {
+      "rect": [
+        2,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-2-unlit": {
+      "rect": [
+        19,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-2-lit": {
+      "rect": [
+        19,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-3-unlit": {
+      "rect": [
+        36,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-3-lit": {
+      "rect": [
+        36,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-4-unlit": {
+      "rect": [
+        53,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-4-lit": {
+      "rect": [
+        53,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-5-unlit": {
+      "rect": [
+        70,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-5-lit": {
+      "rect": [
+        70,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-6-unlit": {
+      "rect": [
+        87,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-6-lit": {
+      "rect": [
+        87,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-7-unlit": {
+      "rect": [
+        104,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-7-lit": {
+      "rect": [
+        104,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "brazier-8-unlit": {
+      "rect": [
+        121,
+        481,
+        10,
+        11
+      ],
+      "pivot": [
+        5,
+        11
+      ]
+    },
+    "brazier-8-lit": {
+      "rect": [
+        121,
+        501,
+        10,
+        16
+      ],
+      "pivot": [
+        5,
+        16
+      ]
+    },
+    "pennant-march": {
+      "rect": [
+        148,
+        488,
+        19,
+        20
+      ],
+      "pivot": [
+        1,
+        20
+      ]
+    },
+    "pennant-hold": {
+      "rect": [
+        173,
+        488,
+        8,
+        21
+      ],
+      "pivot": [
+        4,
+        21
+      ]
+    },
+    "pennant-raid": {
+      "rect": [
+        198,
+        488,
+        10,
+        24
+      ],
+      "pivot": [
+        4,
+        24
+      ]
+    },
+    "hoisted-team-flag": {
+      "rect": [
+        229,
+        488,
+        16,
+        22
+      ],
+      "pivot": [
+        1,
+        22
+      ]
+    },
+    "fervour-0": {
+      "rect": [
+        263,
+        486,
+        18,
+        29
+      ],
+      "pivot": [
+        4,
+        29
+      ]
+    },
+    "fervour-1": {
+      "rect": [
+        291,
+        486,
+        18,
+        29
+      ],
+      "pivot": [
+        4,
+        29
+      ]
+    },
+    "fervour-2": {
+      "rect": [
+        319,
+        486,
+        18,
+        29
+      ],
+      "pivot": [
+        4,
+        29
+      ]
+    },
+    "fervour-3": {
+      "rect": [
+        347,
+        486,
+        18,
+        29
+      ],
+      "pivot": [
+        4,
+        29
+      ]
+    },
+    "war-fever": {
+      "rect": [
+        380,
+        486,
+        20,
+        29
+      ],
+      "pivot": [
+        4,
+        29
+      ]
+    }
+  }
+}

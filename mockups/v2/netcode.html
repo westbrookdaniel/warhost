@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="common.css">
+<style>
+html,body{height:680px;background:#14110f}
+.sheet{width:640px;height:340px;position:relative;transform-origin:0 0;transform:scale(2);font-family:G;font-size:16px;line-height:10px;text-transform:uppercase;color:#3b2a1a;background:#cbb38a;-webkit-font-smoothing:none}
+.x{position:absolute;white-space:pre}
+.b{position:absolute;border:1px solid #3b2a1a;padding:5px 6px}
+.d{color:#6b5434}.r{color:#8e1b1b}
+.ar{position:absolute;height:1px;background:#3b2a1a}
+.ar.r2{background:#8e1b1b}
+</style>
+<body>
+<div class="sheet">
+ <div class="x" style="left:12px;top:10px;font-size:32px;line-height:20px">ONE SERVER, ONE TRUTH</div>
+ <div class="x d" style="left:12px;top:32px">SERVER-AUTHORITATIVE SNAPSHOTS · NOT LOCKSTEP: ONE SLOW BROWSER NEVER STALLS 19 OTHERS</div>
+
+ <!-- clients -->
+ <div class="b" style="left:12px;top:54px;width:176px;height:188px">
+  <div>20 BROWSERS</div>
+  <div class="d" style="margin-top:6px">CANVAS 640×360 ×N</div>
+  <div class="d" style="margin-top:14px">RENDERS 100 MS BEHIND</div>
+  <div class="d">ADAPTS 75–250 MS</div>
+  <div class="d" style="margin-top:6px">SOLDIERS, DEATHS, ARROWS</div>
+  <div class="d">ARE CLIENT-SIDE COSMETIC</div>
+  <div class="d" style="margin-top:6px">ORDERS ECHO INSTANTLY:</div>
+  <div class="d">GHOST BANNER + HORN</div>
+  <div class="d" style="margin-top:6px">CADENCE JUDGED ON A</div>
+  <div class="d">SERVER-SYNCED BEAT CLOCK</div>
+  <div class="d" style="margin-top:6px">SEAT TOKEN IN STORAGE</div>
+ </div>
+ <!-- arrows -->
+ <div class="ar" style="left:192px;top:96px;width:200px"></div><div class="x" style="left:386px;top:91px">▸</div>
+ <div class="x" style="left:198px;top:80px">COMMANDS  ~1 KBPS</div>
+ <div class="x d" style="left:198px;top:102px">MUSTER · BANNER · STANCE</div>
+ <div class="x d" style="left:198px;top:112px">CADENCE: 8 B PER MEASURE</div>
+
+ <div class="ar r2" style="left:192px;top:168px;width:200px"></div><div class="x r" style="left:190px;top:163px">◂</div>
+ <div class="x r" style="left:198px;top:152px">SNAPSHOT DELTAS 20 HZ</div>
+ <div class="x d" style="left:198px;top:174px">15 KBPS EARLY · 48 MID</div>
+ <div class="x d" style="left:198px;top:184px">256 WORST (ALL VISIBLE)</div>
+ <div class="x d" style="left:198px;top:194px">FULL SNAPSHOT ≈5 KB</div>
+ <div class="x d" style="left:198px;top:216px">BINARY WEBSOCKET</div>
+ <div class="x d" style="left:198px;top:226px">10 HZ IF A CLIENT LAGS</div>
+
+ <!-- server -->
+ <div class="b" style="left:400px;top:54px;width:228px;height:188px">
+  <div>BUN · RAILWAY · 1 REGION</div>
+  <div class="b" style="left:6px;top:20px;width:214px;height:160px">
+   <div>ROOM KRAG</div>
+   <div class="d" style="margin-top:6px">SIM 20 HZ · ~300 SQUADS</div>
+   <div class="d">SEEDED RNG · FIXED POINT</div>
+   <div class="d">DETERMINISTIC FOR REPLAY</div>
+   <div style="margin-top:8px">▾ VISION GRID 5 HZ</div>
+   <div class="d">8×8 TILE CELLS · NO FOG LEAKS</div>
+   <div style="margin-top:8px">▾ DELTA ENCODER ×20</div>
+   <div class="d">SQUAD ≈12 B FULL / 4–6 B DELTA</div>
+   <div class="d">VS LAST STATE SENT</div>
+   <div style="margin-top:8px">▾ SOCKET OUT</div>
+  </div>
+ </div>
+
+ <!-- lifecycle -->
+ <div class="x" style="left:12px;top:256px">ROOM</div>
+ <div class="x d" style="left:60px;top:256px">CREATE ▸ LOBBY + WARM-UP ▸ LOADING ▸ 5 S COUNTDOWN ▸ RUNNING ▸ ENDED ▸ AGAIN (SAME CODE)</div>
+ <div class="x" style="left:12px;top:272px">DROP</div>
+ <div class="x d" style="left:60px;top:272px">2 S SILENCE ▸ JITTERED RETRY ▸ TOKEN ▸ SAME SEAT ▸ FULL SNAPSHOT ▸ "ODO RETURNS"</div>
+ <div class="x" style="left:12px;top:288px">DEPLOY</div>
+ <div class="x r" style="left:60px;top:288px">REDEPLOY KILLS LIVE ROOMS: DEPLOY WHEN EMPTY OR SET A LONG DRAIN</div>
+ <div class="x" style="left:12px;top:312px">TESTS</div>
+ <div class="x d" style="left:60px;top:312px">CODEC ROUND-TRIP · DETERMINISM HASH IN CI · 20-BOT ROOMS · NETEM LOSS+JITTER</div>
+ <div class="x d" style="left:60px;top:322px">FOG-LEAK BOT · RECONNECT STORM · SLOW READER · CADENCE AT 300 MS RTT</div>
+</div>
+</body>

@@ -1,0 +1,746 @@
+[
+ {
+  "slot": 0,
+  "row": 0,
+  "col": 0,
+  "kind": "keep",
+  "exits": [
+   "e"
+  ],
+  "name": "KEEP 1"
+ },
+ {
+  "slot": 1,
+  "row": 0,
+  "col": 1,
+  "kind": "approach",
+  "exits": [
+   "s",
+   "w"
+  ],
+  "name": "KESTREL GATE"
+ },
+ {
+  "slot": 2,
+  "row": 0,
+  "col": 2,
+  "kind": "keep",
+  "exits": [
+   "s"
+  ],
+  "name": "KEEP 2"
+ },
+ {
+  "slot": 3,
+  "row": 0,
+  "col": 3,
+  "kind": "keep",
+  "exits": [
+   "s"
+  ],
+  "name": "KEEP 3"
+ },
+ {
+  "slot": 4,
+  "row": 0,
+  "col": 4,
+  "kind": "keep",
+  "exits": [
+   "s"
+  ],
+  "name": "KEEP 4"
+ },
+ {
+  "slot": 5,
+  "row": 0,
+  "col": 5,
+  "kind": "keep",
+  "exits": [
+   "s"
+  ],
+  "name": "KEEP 5"
+ },
+ {
+  "slot": 6,
+  "row": 0,
+  "col": 6,
+  "kind": "hold",
+  "exits": [
+   "s"
+  ],
+  "name": "VESPER HOLD"
+ },
+ {
+  "slot": 7,
+  "row": 0,
+  "col": 7,
+  "kind": "keep",
+  "exits": [
+   "s"
+  ],
+  "name": "KEEP 6"
+ },
+ {
+  "slot": 8,
+  "row": 1,
+  "col": 0,
+  "kind": "hold",
+  "exits": [
+   "e"
+  ],
+  "name": "LANTERN HOLD"
+ },
+ {
+  "slot": 9,
+  "row": 1,
+  "col": 1,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "SORROW FIELDS"
+ },
+ {
+  "slot": 10,
+  "row": 1,
+  "col": 2,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "BRAMBLE FIELDS"
+ },
+ {
+  "slot": 11,
+  "row": 1,
+  "col": 3,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "IRONWOOD FIELDS"
+ },
+ {
+  "slot": 12,
+  "row": 1,
+  "col": 4,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "PALE FIELDS"
+ },
+ {
+  "slot": 13,
+  "row": 1,
+  "col": 5,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "WOLD FIELDS"
+ },
+ {
+  "slot": 14,
+  "row": 1,
+  "col": 6,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "FENN FIELDS"
+ },
+ {
+  "slot": 15,
+  "row": 1,
+  "col": 7,
+  "kind": "approach",
+  "exits": [
+   "n",
+   "w"
+  ],
+  "name": "MIRE GATE"
+ },
+ {
+  "slot": 16,
+  "row": 2,
+  "col": 0,
+  "kind": "keep",
+  "exits": [
+   "e"
+  ],
+  "name": "KEEP 20"
+ },
+ {
+  "slot": 17,
+  "row": 2,
+  "col": 1,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "CROW FIELDS"
+ },
+ {
+  "slot": 18,
+  "row": 2,
+  "col": 2,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "JUDAS MINE"
+ },
+ {
+  "slot": 19,
+  "row": 2,
+  "col": 3,
+  "kind": "shrine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "SHRINE OF QUILL"
+ },
+ {
+  "slot": 20,
+  "row": 2,
+  "col": 4,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "n",
+   "w"
+  ],
+  "name": "YEW MINE"
+ },
+ {
+  "slot": 21,
+  "row": 2,
+  "col": 5,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "GALLOWS MINE"
+ },
+ {
+  "slot": 22,
+  "row": 2,
+  "col": 6,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "NETTLE FIELDS"
+ },
+ {
+  "slot": 23,
+  "row": 2,
+  "col": 7,
+  "kind": "keep",
+  "exits": [
+   "w"
+  ],
+  "name": "KEEP 7"
+ },
+ {
+  "slot": 24,
+  "row": 3,
+  "col": 0,
+  "kind": "keep",
+  "exits": [
+   "e"
+  ],
+  "name": "KEEP 19"
+ },
+ {
+  "slot": 25,
+  "row": 3,
+  "col": 1,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "KESTREL FIELDS"
+ },
+ {
+  "slot": 26,
+  "row": 3,
+  "col": 2,
+  "kind": "mine",
+  "exits": [
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "RAVEN MINE"
+ },
+ {
+  "slot": 27,
+  "row": 3,
+  "col": 3,
+  "kind": "crown",
+  "exits": [
+   "e",
+   "n",
+   "s"
+  ],
+  "name": "THE CROWN"
+ },
+ {
+  "slot": 28,
+  "row": 3,
+  "col": 4,
+  "kind": "crown",
+  "exits": [
+   "e",
+   "s",
+   "w"
+  ],
+  "name": "THE CROWN"
+ },
+ {
+  "slot": 29,
+  "row": 3,
+  "col": 5,
+  "kind": "shrine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "SHRINE OF OAKEN"
+ },
+ {
+  "slot": 30,
+  "row": 3,
+  "col": 6,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "VESPER FIELDS"
+ },
+ {
+  "slot": 31,
+  "row": 3,
+  "col": 7,
+  "kind": "keep",
+  "exits": [
+   "w"
+  ],
+  "name": "KEEP 8"
+ },
+ {
+  "slot": 32,
+  "row": 4,
+  "col": 0,
+  "kind": "keep",
+  "exits": [
+   "e"
+  ],
+  "name": "KEEP 18"
+ },
+ {
+  "slot": 33,
+  "row": 4,
+  "col": 1,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "SORROW FIELDS"
+ },
+ {
+  "slot": 34,
+  "row": 4,
+  "col": 2,
+  "kind": "shrine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "SHRINE OF BRAMBLE"
+ },
+ {
+  "slot": 35,
+  "row": 4,
+  "col": 3,
+  "kind": "crown",
+  "exits": [
+   "e",
+   "n",
+   "w"
+  ],
+  "name": "THE CROWN"
+ },
+ {
+  "slot": 36,
+  "row": 4,
+  "col": 4,
+  "kind": "crown",
+  "exits": [
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "THE CROWN"
+ },
+ {
+  "slot": 37,
+  "row": 4,
+  "col": 5,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "n",
+   "s"
+  ],
+  "name": "WOLD MINE"
+ },
+ {
+  "slot": 38,
+  "row": 4,
+  "col": 6,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "FENN FIELDS"
+ },
+ {
+  "slot": 39,
+  "row": 4,
+  "col": 7,
+  "kind": "keep",
+  "exits": [
+   "w"
+  ],
+  "name": "KEEP 9"
+ },
+ {
+  "slot": 40,
+  "row": 5,
+  "col": 0,
+  "kind": "keep",
+  "exits": [
+   "e"
+  ],
+  "name": "KEEP 17"
+ },
+ {
+  "slot": 41,
+  "row": 5,
+  "col": 1,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "CROW FIELDS"
+ },
+ {
+  "slot": 42,
+  "row": 5,
+  "col": 2,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "JUDAS MINE"
+ },
+ {
+  "slot": 43,
+  "row": 5,
+  "col": 3,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "s",
+   "w"
+  ],
+  "name": "QUILL MINE"
+ },
+ {
+  "slot": 44,
+  "row": 5,
+  "col": 4,
+  "kind": "shrine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "SHRINE OF YEW"
+ },
+ {
+  "slot": 45,
+  "row": 5,
+  "col": 5,
+  "kind": "mine",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "GALLOWS MINE"
+ },
+ {
+  "slot": 46,
+  "row": 5,
+  "col": 6,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "NETTLE FIELDS"
+ },
+ {
+  "slot": 47,
+  "row": 5,
+  "col": 7,
+  "kind": "keep",
+  "exits": [
+   "w"
+  ],
+  "name": "KEEP 10"
+ },
+ {
+  "slot": 48,
+  "row": 6,
+  "col": 0,
+  "kind": "approach",
+  "exits": [
+   "e",
+   "s"
+  ],
+  "name": "DUNMORE GATE"
+ },
+ {
+  "slot": 49,
+  "row": 6,
+  "col": 1,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "KESTREL FIELDS"
+ },
+ {
+  "slot": 50,
+  "row": 6,
+  "col": 2,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "RAVEN FIELDS"
+ },
+ {
+  "slot": 51,
+  "row": 6,
+  "col": 3,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "ASH FIELDS"
+ },
+ {
+  "slot": 52,
+  "row": 6,
+  "col": 4,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "HOLLOW FIELDS"
+ },
+ {
+  "slot": 53,
+  "row": 6,
+  "col": 5,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "OAKEN FIELDS"
+ },
+ {
+  "slot": 54,
+  "row": 6,
+  "col": 6,
+  "kind": "outskirt",
+  "exits": [
+   "e",
+   "n",
+   "s",
+   "w"
+  ],
+  "name": "VESPER FIELDS"
+ },
+ {
+  "slot": 55,
+  "row": 6,
+  "col": 7,
+  "kind": "hold",
+  "exits": [
+   "w"
+  ],
+  "name": "ELDER HOLD"
+ },
+ {
+  "slot": 56,
+  "row": 7,
+  "col": 0,
+  "kind": "keep",
+  "exits": [
+   "n"
+  ],
+  "name": "KEEP 16"
+ },
+ {
+  "slot": 57,
+  "row": 7,
+  "col": 1,
+  "kind": "hold",
+  "exits": [
+   "n"
+  ],
+  "name": "SORROW HOLD"
+ },
+ {
+  "slot": 58,
+  "row": 7,
+  "col": 2,
+  "kind": "keep",
+  "exits": [
+   "n"
+  ],
+  "name": "KEEP 15"
+ },
+ {
+  "slot": 59,
+  "row": 7,
+  "col": 3,
+  "kind": "keep",
+  "exits": [
+   "n"
+  ],
+  "name": "KEEP 14"
+ },
+ {
+  "slot": 60,
+  "row": 7,
+  "col": 4,
+  "kind": "keep",
+  "exits": [
+   "n"
+  ],
+  "name": "KEEP 13"
+ },
+ {
+  "slot": 61,
+  "row": 7,
+  "col": 5,
+  "kind": "keep",
+  "exits": [
+   "n"
+  ],
+  "name": "KEEP 12"
+ },
+ {
+  "slot": 62,
+  "row": 7,
+  "col": 6,
+  "kind": "approach",
+  "exits": [
+   "e",
+   "n"
+  ],
+  "name": "FENN GATE"
+ },
+ {
+  "slot": 63,
+  "row": 7,
+  "col": 7,
+  "kind": "keep",
+  "exits": [
+   "w"
+  ],
+  "name": "KEEP 11"
+ }
+]

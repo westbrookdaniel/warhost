@@ -1,0 +1,2430 @@
+{
+  "image": "units.png",
+  "origin": "top-left",
+  "rectFormat": "[x,y,width,height]",
+  "pivotFormat": "integer foot position from top left; y is exclusive",
+  "teamRamp": [
+    "#3d0f3d",
+    "#7a1f7a",
+    "#b82eb8",
+    "#f25ef2"
+  ],
+  "animations": {
+    "idle": [
+      "idle"
+    ],
+    "walk": [
+      "walk-1",
+      "walk-2"
+    ],
+    "attack": [
+      "attack-1",
+      "attack-2"
+    ],
+    "death": [
+      "death"
+    ]
+  },
+  "directions": [
+    "south",
+    "east",
+    "north",
+    "west"
+  ],
+  "units": [
+    "levy-spears",
+    "crossbows",
+    "knights",
+    "flagellants",
+    "ogre-mercs",
+    "great-cannon",
+    "hedge-wizard",
+    "rat-catchers"
+  ],
+  "objects": [
+    "keep-1",
+    "keep-2",
+    "keep-3",
+    "keep-ruined",
+    "war-banner",
+    "shrine"
+  ],
+  "frames": {
+    "levy-spears/south/idle": {
+      "rect": [
+        0,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/south/walk-1": {
+      "rect": [
+        48,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/south/walk-2": {
+      "rect": [
+        96,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/south/attack-1": {
+      "rect": [
+        144,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/south/attack-2": {
+      "rect": [
+        192,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/south/death": {
+      "rect": [
+        240,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/east/idle": {
+      "rect": [
+        0,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/east/walk-1": {
+      "rect": [
+        48,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/east/walk-2": {
+      "rect": [
+        96,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/east/attack-1": {
+      "rect": [
+        144,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/east/attack-2": {
+      "rect": [
+        192,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/east/death": {
+      "rect": [
+        240,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/north/idle": {
+      "rect": [
+        0,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/north/walk-1": {
+      "rect": [
+        48,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/north/walk-2": {
+      "rect": [
+        96,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/north/attack-1": {
+      "rect": [
+        144,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/north/attack-2": {
+      "rect": [
+        192,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/north/death": {
+      "rect": [
+        240,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/west/idle": {
+      "rect": [
+        0,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/west/walk-1": {
+      "rect": [
+        48,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/west/walk-2": {
+      "rect": [
+        96,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/west/attack-1": {
+      "rect": [
+        144,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/west/attack-2": {
+      "rect": [
+        192,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "levy-spears/west/death": {
+      "rect": [
+        240,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/south/idle": {
+      "rect": [
+        288,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/south/walk-1": {
+      "rect": [
+        336,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/south/walk-2": {
+      "rect": [
+        384,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/south/attack-1": {
+      "rect": [
+        432,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/south/attack-2": {
+      "rect": [
+        480,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/south/death": {
+      "rect": [
+        528,
+        0,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/east/idle": {
+      "rect": [
+        288,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/east/walk-1": {
+      "rect": [
+        336,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/east/walk-2": {
+      "rect": [
+        384,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/east/attack-1": {
+      "rect": [
+        432,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/east/attack-2": {
+      "rect": [
+        480,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/east/death": {
+      "rect": [
+        528,
+        32,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/north/idle": {
+      "rect": [
+        288,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/north/walk-1": {
+      "rect": [
+        336,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/north/walk-2": {
+      "rect": [
+        384,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/north/attack-1": {
+      "rect": [
+        432,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/north/attack-2": {
+      "rect": [
+        480,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/north/death": {
+      "rect": [
+        528,
+        64,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/west/idle": {
+      "rect": [
+        288,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/west/walk-1": {
+      "rect": [
+        336,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/west/walk-2": {
+      "rect": [
+        384,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/west/attack-1": {
+      "rect": [
+        432,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/west/attack-2": {
+      "rect": [
+        480,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "crossbows/west/death": {
+      "rect": [
+        528,
+        96,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/south/idle": {
+      "rect": [
+        0,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/south/walk-1": {
+      "rect": [
+        48,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/south/walk-2": {
+      "rect": [
+        96,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/south/attack-1": {
+      "rect": [
+        144,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/south/attack-2": {
+      "rect": [
+        192,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/south/death": {
+      "rect": [
+        240,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/east/idle": {
+      "rect": [
+        0,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/east/walk-1": {
+      "rect": [
+        48,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/east/walk-2": {
+      "rect": [
+        96,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/east/attack-1": {
+      "rect": [
+        144,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/east/attack-2": {
+      "rect": [
+        192,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/east/death": {
+      "rect": [
+        240,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/north/idle": {
+      "rect": [
+        0,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/north/walk-1": {
+      "rect": [
+        48,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/north/walk-2": {
+      "rect": [
+        96,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/north/attack-1": {
+      "rect": [
+        144,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/north/attack-2": {
+      "rect": [
+        192,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/north/death": {
+      "rect": [
+        240,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/west/idle": {
+      "rect": [
+        0,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/west/walk-1": {
+      "rect": [
+        48,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/west/walk-2": {
+      "rect": [
+        96,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/west/attack-1": {
+      "rect": [
+        144,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/west/attack-2": {
+      "rect": [
+        192,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "knights/west/death": {
+      "rect": [
+        240,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/south/idle": {
+      "rect": [
+        288,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/south/walk-1": {
+      "rect": [
+        336,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/south/walk-2": {
+      "rect": [
+        384,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/south/attack-1": {
+      "rect": [
+        432,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/south/attack-2": {
+      "rect": [
+        480,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/south/death": {
+      "rect": [
+        528,
+        128,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/east/idle": {
+      "rect": [
+        288,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/east/walk-1": {
+      "rect": [
+        336,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/east/walk-2": {
+      "rect": [
+        384,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/east/attack-1": {
+      "rect": [
+        432,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/east/attack-2": {
+      "rect": [
+        480,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/east/death": {
+      "rect": [
+        528,
+        160,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/north/idle": {
+      "rect": [
+        288,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/north/walk-1": {
+      "rect": [
+        336,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/north/walk-2": {
+      "rect": [
+        384,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/north/attack-1": {
+      "rect": [
+        432,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/north/attack-2": {
+      "rect": [
+        480,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/north/death": {
+      "rect": [
+        528,
+        192,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/west/idle": {
+      "rect": [
+        288,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/west/walk-1": {
+      "rect": [
+        336,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/west/walk-2": {
+      "rect": [
+        384,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/west/attack-1": {
+      "rect": [
+        432,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/west/attack-2": {
+      "rect": [
+        480,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "flagellants/west/death": {
+      "rect": [
+        528,
+        224,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/south/idle": {
+      "rect": [
+        0,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/south/walk-1": {
+      "rect": [
+        48,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/south/walk-2": {
+      "rect": [
+        96,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/south/attack-1": {
+      "rect": [
+        144,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/south/attack-2": {
+      "rect": [
+        192,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/south/death": {
+      "rect": [
+        240,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/east/idle": {
+      "rect": [
+        0,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/east/walk-1": {
+      "rect": [
+        48,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/east/walk-2": {
+      "rect": [
+        96,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/east/attack-1": {
+      "rect": [
+        144,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/east/attack-2": {
+      "rect": [
+        192,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/east/death": {
+      "rect": [
+        240,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/north/idle": {
+      "rect": [
+        0,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/north/walk-1": {
+      "rect": [
+        48,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/north/walk-2": {
+      "rect": [
+        96,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/north/attack-1": {
+      "rect": [
+        144,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/north/attack-2": {
+      "rect": [
+        192,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/north/death": {
+      "rect": [
+        240,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/west/idle": {
+      "rect": [
+        0,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/west/walk-1": {
+      "rect": [
+        48,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/west/walk-2": {
+      "rect": [
+        96,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/west/attack-1": {
+      "rect": [
+        144,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/west/attack-2": {
+      "rect": [
+        192,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "ogre-mercs/west/death": {
+      "rect": [
+        240,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/south/idle": {
+      "rect": [
+        288,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/south/walk-1": {
+      "rect": [
+        336,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/south/walk-2": {
+      "rect": [
+        384,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/south/attack-1": {
+      "rect": [
+        432,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/south/attack-2": {
+      "rect": [
+        480,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/south/death": {
+      "rect": [
+        528,
+        256,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/east/idle": {
+      "rect": [
+        288,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/east/walk-1": {
+      "rect": [
+        336,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/east/walk-2": {
+      "rect": [
+        384,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/east/attack-1": {
+      "rect": [
+        432,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/east/attack-2": {
+      "rect": [
+        480,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/east/death": {
+      "rect": [
+        528,
+        288,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/north/idle": {
+      "rect": [
+        288,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/north/walk-1": {
+      "rect": [
+        336,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/north/walk-2": {
+      "rect": [
+        384,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/north/attack-1": {
+      "rect": [
+        432,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/north/attack-2": {
+      "rect": [
+        480,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/north/death": {
+      "rect": [
+        528,
+        320,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/west/idle": {
+      "rect": [
+        288,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/west/walk-1": {
+      "rect": [
+        336,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/west/walk-2": {
+      "rect": [
+        384,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/west/attack-1": {
+      "rect": [
+        432,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/west/attack-2": {
+      "rect": [
+        480,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "great-cannon/west/death": {
+      "rect": [
+        528,
+        352,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/south/idle": {
+      "rect": [
+        0,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/south/walk-1": {
+      "rect": [
+        48,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/south/walk-2": {
+      "rect": [
+        96,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/south/attack-1": {
+      "rect": [
+        144,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/south/attack-2": {
+      "rect": [
+        192,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/south/death": {
+      "rect": [
+        240,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/east/idle": {
+      "rect": [
+        0,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/east/walk-1": {
+      "rect": [
+        48,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/east/walk-2": {
+      "rect": [
+        96,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/east/attack-1": {
+      "rect": [
+        144,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/east/attack-2": {
+      "rect": [
+        192,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/east/death": {
+      "rect": [
+        240,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/north/idle": {
+      "rect": [
+        0,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/north/walk-1": {
+      "rect": [
+        48,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/north/walk-2": {
+      "rect": [
+        96,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/north/attack-1": {
+      "rect": [
+        144,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/north/attack-2": {
+      "rect": [
+        192,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/north/death": {
+      "rect": [
+        240,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/west/idle": {
+      "rect": [
+        0,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/west/walk-1": {
+      "rect": [
+        48,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/west/walk-2": {
+      "rect": [
+        96,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/west/attack-1": {
+      "rect": [
+        144,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/west/attack-2": {
+      "rect": [
+        192,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "hedge-wizard/west/death": {
+      "rect": [
+        240,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/south/idle": {
+      "rect": [
+        288,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/south/walk-1": {
+      "rect": [
+        336,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/south/walk-2": {
+      "rect": [
+        384,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/south/attack-1": {
+      "rect": [
+        432,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/south/attack-2": {
+      "rect": [
+        480,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/south/death": {
+      "rect": [
+        528,
+        384,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/east/idle": {
+      "rect": [
+        288,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/east/walk-1": {
+      "rect": [
+        336,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/east/walk-2": {
+      "rect": [
+        384,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/east/attack-1": {
+      "rect": [
+        432,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/east/attack-2": {
+      "rect": [
+        480,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/east/death": {
+      "rect": [
+        528,
+        416,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/north/idle": {
+      "rect": [
+        288,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/north/walk-1": {
+      "rect": [
+        336,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/north/walk-2": {
+      "rect": [
+        384,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/north/attack-1": {
+      "rect": [
+        432,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/north/attack-2": {
+      "rect": [
+        480,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/north/death": {
+      "rect": [
+        528,
+        448,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/west/idle": {
+      "rect": [
+        288,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/west/walk-1": {
+      "rect": [
+        336,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/west/walk-2": {
+      "rect": [
+        384,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/west/attack-1": {
+      "rect": [
+        432,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/west/attack-2": {
+      "rect": [
+        480,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "rat-catchers/west/death": {
+      "rect": [
+        528,
+        480,
+        48,
+        32
+      ],
+      "pivot": [
+        24,
+        29
+      ]
+    },
+    "keep-1": {
+      "rect": [
+        25,
+        540,
+        45,
+        48
+      ],
+      "pivot": [
+        22,
+        48
+      ]
+    },
+    "keep-2": {
+      "rect": [
+        118,
+        532,
+        52,
+        56
+      ],
+      "pivot": [
+        26,
+        56
+      ]
+    },
+    "keep-3": {
+      "rect": [
+        207,
+        520,
+        65,
+        68
+      ],
+      "pivot": [
+        32,
+        68
+      ]
+    },
+    "keep-ruined": {
+      "rect": [
+        309,
+        546,
+        53,
+        42
+      ],
+      "pivot": [
+        26,
+        42
+      ]
+    },
+    "war-banner": {
+      "rect": [
+        425,
+        564,
+        14,
+        24
+      ],
+      "pivot": [
+        7,
+        24
+      ]
+    },
+    "shrine": {
+      "rect": [
+        519,
+        556,
+        18,
+        32
+      ],
+      "pivot": [
+        9,
+        32
+      ]
+    }
+  }
+}

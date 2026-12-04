@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Warhost HUD v2</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.hud{position:absolute}
+.ln{white-space:pre;height:10px;
+  text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px var(--ink),0 -1px var(--ink),1px 1px var(--ink),-1px -1px var(--ink),1px -1px var(--ink),-1px 1px var(--ink)}
+.ln.c{text-align:center}.ln.r{text-align:right}
+.tl{left:6px;top:6px}.tr{right:6px;top:6px}.tc{left:50%;top:6px;transform:translateX(-50%)}
+.bl{left:6px;bottom:6px}.br{right:6px;bottom:6px}.bc{left:176px;bottom:6px;width:288px;height:40px}
+.herald{position:absolute;left:0;right:0;top:26px;text-align:center}
+.herald span{display:inline-block}
+.fuse{position:relative;width:40px;height:1px;margin:1px auto 0;background:var(--ink)}
+.fuse b{position:absolute;left:0;top:0;width:9px;height:1px;background:var(--me)}
+/* ---- variant: smoke bands (dithered ink at top + bottom edges) ---- */
+.v-bands .vig{background:
+  linear-gradient(#14110fd9 0,#14110fb0 18px,#14110f00 46px,#14110f00 296px,#14110fb0 336px,#14110fe6 360px)}
+.v-bands .vig::after{content:"";position:absolute;inset:0;opacity:.35;
+  background-image:repeating-conic-gradient(#14110f 0 25%,transparent 0 50%);background-size:2px 2px;
+  -webkit-mask-image:linear-gradient(#000 0,#0000 52px,#0000 288px,#000 360px)}
+/* ---- variant: ink plates hugging each cluster ---- */
+.v-plates .hud,.v-plates .herald span{background:#14110fc7;padding:3px 5px 4px;
+  clip-path:polygon(2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px),0 2px)}
+.v-plates .tl{left:4px;top:4px}.v-plates .tr{right:4px;top:4px}.v-plates .tc{top:4px}
+.v-plates .bl{left:4px;bottom:4px}.v-plates .br{right:4px;bottom:4px}
+.v-plates .bc{bottom:4px;left:170px;width:300px;height:44px;padding:2px 6px}
+.v-plates .herald{top:30px}.v-plates .herald span{height:auto}
+/* ---- variant: big key numbers, outline on the 2x font pixel ---- */
+.v-big .kl{height:20px}
+.v-big .k{font-size:32px;line-height:20px;
+  text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px -2px var(--ink),2px -2px var(--ink),-2px 2px var(--ink)}
+.v-big .kl canvas{width:16px!important;height:16px!important;vertical-align:-2px!important}
+.v-big .fuse{width:60px;height:2px}.v-big .fuse b{width:14px;height:2px}
+.v-big .herald{top:34px}
+.v-big.v-plates .herald{top:38px}
+/* comparison label */
+#lbl{display:none}
+</style>
+<body>
+<div class="stage" id="s">
+  <img class="world" src="../../art/concepts/old-world-green.png">
+  <div class="vig"></div>
+  <canvas class="fx" id="fx" width="640" height="360"></canvas>
+
+  <div class="hud tl"><div class="ln kl"><i class="g" data-g="coin"></i> <span class="gold k">74</span> <span class="dim">+14</span></div></div>
+  <div class="hud tc"><div class="ln kl c"><span class="k">11:42</span></div><div class="fuse"><b></b></div></div>
+  <div class="herald"><span class="ln">THE SHRINE OF ASH IS CONTESTED</span></div>
+  <div class="hud tr">
+    <div class="ln kl r"><span class="dim">#4 OF 20</span> <i class="g" data-g="crown" data-c="#e0a93e"></i> <span class="gold k">388</span></div>
+    <div class="ln r"><span style="color:#86a9db">ALDRIC</span> <span class="dim">412</span></div>
+    <div class="ln r"><span style="color:#ec6960">MORGWEN</span> <span class="dim">301</span></div>
+  </div>
+
+  <!-- edge pip: keep attacked (left edge) -->
+  <div style="position:absolute;left:12px;top:202px"><i class="g" data-g="horn" data-c="#ec6960"></i></div>
+  <div style="position:absolute;right:13px;top:174px"><i class="g" data-g="skull" data-c="#ec6960"></i></div>
+
+  <div class="hud bl"><canvas id="mm" width="85" height="50" style="display:block"></canvas></div>
+  <div class="hud bc"><div id="muster" style="position:relative;width:288px;height:40px"></div></div>
+  <div class="hud br">
+    <div class="ln r"><span class="u">MARCH</span>  <span class="dim">HOLD  RAID</span></div>
+    <div class="ln r dim">Q      W     E  </div>
+  </div>
+
+  <!-- in-world -->
+  <div class="t" style="left:372px;top:236px;color:#f0c766">LEVY SPEARS</div>
+  <div id="pips" style="position:absolute;left:262px;top:136px"></div>
+  <div class="t gold" style="left:318px;top:120px"><i class="g" data-g="crown" data-c="#e0a93e"></i>+12</div>
+  <div class="t" style="left:366px;top:132px"><span style="color:#86a9db">ALDRIC</span> <span class="dim">CROSSBOWS</span></div>
+  <div class="t" style="left:366px;top:142px;color:#ec6960">×3 VS YOU</div>
+</div>
+<script src="common.js"></script>
+<script>
+document.getElementById('s').className='stage '+location.hash.slice(1).split('-').filter(Boolean).map(v=>'v-'+v).join(' ');
+const F=document.getElementById('fx').getContext('2d');
+dotEllipse(F,339,252,30,9,'#f0c766');dotEllipse(F,305,220,22,6,'#f0c766');
+for(let i=0;i<14;i++){F.fillStyle='#f0c766';F.fillRect(366+i*5,252-i*2,1,1)}
+cursorFlag(F,438,222,'#f0c766');
+gridMinimap(document.getElementById('mm').getContext('2d'));
+// exit chevrons: west road (quiet), east road (fight next door, swords)
+chevron(F,5,206,'w','#eadfc6');chevron(F,634,178,'e','#ec6960');
+muster(document.getElementById('muster'),[
+ ['levy-spears',40,1],['crossbows',60,1],['knights',100,0.74],['ogre-mercs',110,0.6],
+ ['flagellants',30,1],['rat-catchers',40,1],['great-cannon',120,0.5],['hedge-wizard',70,1]]);
+pips(document.getElementById('pips'),['gold','gold','white',null]);
+glyphs();
+</script>
+</body>

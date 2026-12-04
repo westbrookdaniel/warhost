@@ -1,0 +1,201 @@
+{
+  "image": "roster-c.png",
+  "gold": "roster-c-gold.png",
+  "width": 640,
+  "height": 360,
+  "coordinates": "Native pixels from top left; right and bottom exclusive.",
+  "squads": [
+    {
+      "id": 15,
+      "card": "Great Cannon",
+      "family": "Engine",
+      "bounds": {
+        "x": 97,
+        "y": 147,
+        "width": 49,
+        "height": 41
+      },
+      "label": {
+        "x": 60,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00101",
+        "11111",
+        "11110",
+        "11010",
+        "00110"
+      ]
+    },
+    {
+      "id": 16,
+      "card": "Mortar",
+      "family": "Engine",
+      "bounds": {
+        "x": 232,
+        "y": 147,
+        "width": 46,
+        "height": 41
+      },
+      "label": {
+        "x": 195,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "11000",
+        "01000",
+        "11111",
+        "11111",
+        "01110"
+      ]
+    },
+    {
+      "id": 17,
+      "card": "Siege Ram",
+      "family": "Engine",
+      "bounds": {
+        "x": 372,
+        "y": 147,
+        "width": 51,
+        "height": 41
+      },
+      "label": {
+        "x": 335,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "01100",
+        "10110",
+        "11111",
+        "01111",
+        "01100"
+      ]
+    },
+    {
+      "id": 18,
+      "card": "Palisade & Bolt-thrower",
+      "family": "Engine",
+      "bounds": {
+        "x": 510,
+        "y": 147,
+        "width": 51,
+        "height": 41
+      },
+      "label": {
+        "x": 473,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00000",
+        "10101",
+        "10101",
+        "10101",
+        "10101"
+      ]
+    },
+    {
+      "id": 19,
+      "card": "Hedge Wizard",
+      "family": "Arcane",
+      "bounds": {
+        "x": 97,
+        "y": 231,
+        "width": 43,
+        "height": 41
+      },
+      "label": {
+        "x": 60,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00110",
+        "00111",
+        "01110",
+        "01110",
+        "11111"
+      ]
+    },
+    {
+      "id": 20,
+      "card": "Warrior Priest",
+      "family": "Arcane",
+      "bounds": {
+        "x": 232,
+        "y": 231,
+        "width": 43,
+        "height": 41
+      },
+      "label": {
+        "x": 195,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "11111",
+        "11111",
+        "00100",
+        "00100",
+        "00100"
+      ]
+    },
+    {
+      "id": 21,
+      "card": "Witch Hunters",
+      "family": "Arcane",
+      "bounds": {
+        "x": 372,
+        "y": 231,
+        "width": 47,
+        "height": 41
+      },
+      "label": {
+        "x": 335,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00001",
+        "00010",
+        "01110",
+        "01110",
+        "11111"
+      ]
+    },
+    {
+      "id": 22,
+      "card": "Necromancer",
+      "family": "Arcane",
+      "bounds": {
+        "x": 510,
+        "y": 231,
+        "width": 43,
+        "height": 41
+      },
+      "label": {
+        "x": 473,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "01110",
+        "11111",
+        "10101",
+        "11011",
+        "01110"
+      ]
+    }
+  ]
+}

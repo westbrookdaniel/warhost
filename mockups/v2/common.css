@@ -1,0 +1,18 @@
+@font-face{font-family:G;src:url(../../client/public/fonts/GelatinMonoTTF.ttf)}
+:root{--ink:#14110f;--bone:#eadfc6;--dim:#a89a84;--gold:#f0c766;--me:#ec6960;--blood:#842e38}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0908;width:1280px;height:720px;overflow:hidden}
+.stage{width:640px;height:360px;position:relative;overflow:hidden;transform-origin:0 0;transform:scale(2);
+  font-family:G;font-size:16px;line-height:10px;color:var(--bone);text-transform:uppercase;-webkit-font-smoothing:none}
+.world,.fx{position:absolute;left:0;top:0;width:640px;height:360px;image-rendering:pixelated}
+img,canvas{image-rendering:pixelated}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#14110f55,transparent 22px,transparent 330px,#14110f66)}
+.t{position:absolute;white-space:pre;height:10px;
+  text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px var(--ink),0 -1px var(--ink),1px 1px var(--ink),-1px -1px var(--ink),1px -1px var(--ink),-1px 1px var(--ink)}
+.t.c{text-align:center}.t.r{text-align:right}
+.t.big{font-size:32px;line-height:20px;height:20px}
+.gold{color:var(--gold)}.dim{color:var(--dim)}.me{color:var(--me)}
+.u{text-decoration:underline;text-underline-offset:2px}
+.g{display:inline-block;width:8px;height:8px;vertical-align:-1px}
+.parch{color:#3b2a1a;text-shadow:none}

@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Warhost HUD bars</title>
+<link rel="stylesheet" href="common.css">
+<style>
+html,body{height:900px}
+.bar{position:absolute;left:0;right:0;background:#000}
+.bar.top{top:0;border-bottom:1px solid #2a221b}
+.bar.bot{bottom:0;border-top:1px solid #2a221b}
+.ln{position:absolute;white-space:pre;height:10px}
+.sep{color:#4a3c30}
+.chev{position:absolute;color:#8c7b66}
+</style>
+<body>
+<div class="stage" id="s">
+  <img class="world" id="world" src="../../art/concepts/old-world-green.png">
+  <canvas class="fx" id="fx" width="640" height="360"></canvas>
+  <!-- in-world bits (same as HUD v2) -->
+  <div id="inworld">
+    <div class="t" style="left:372px;top:236px;color:#f0c766">LEVY SPEARS</div>
+    <div id="pips" style="position:absolute;left:262px;top:136px"></div>
+    <div class="t gold" style="left:318px;top:120px"><i class="g" data-g="crown" data-c="#e0a93e"></i>+12</div>
+    <div class="t" style="left:366px;top:132px"><span style="color:#86a9db">ALDRIC</span> <span class="dim">CROSSBOWS</span></div>
+    <div class="t" style="left:366px;top:142px;color:#ec6960">×3 VS YOU</div>
+    <div class="t" style="left:12px;top:202px"><i class="g" data-g="horn" data-c="#ec6960"></i></div>
+    <div class="t" style="right:13px;top:174px"><i class="g" data-g="skull" data-c="#ec6960"></i></div>
+  </div>
+  <div class="bar top" id="top"></div>
+  <div class="bar bot" id="bot"></div>
+</div>
+<script src="common.js"></script>
+<script>
+const mode=location.hash.slice(1)||'status';
+const S=document.getElementById('s'),TOP=document.getElementById('top'),BOT=document.getElementById('bot');
+const cfg={status:{t:26,b:24,ext:true},console:{t:26,b:46,ext:true}}[mode];
+// extended: bars sit outside the painting, so the stage grows
+const H=cfg.ext?360+cfg.t+cfg.b:360;
+S.style.height=H+'px';
+const off=cfg.ext?cfg.t:0;
+['world','fx'].forEach(id=>document.getElementById(id).style.top=off+'px');
+document.getElementById('inworld').style.cssText=`position:absolute;left:0;top:${off}px;width:640px;height:360px`;
+TOP.style.height=cfg.t+'px';BOT.style.height=cfg.b+'px';
+const F=document.getElementById('fx').getContext('2d');
+dotEllipse(F,339,252,30,9,'#f0c766');dotEllipse(F,305,220,22,6,'#f0c766');
+for(let i=0;i<14;i++){F.fillStyle='#f0c766';F.fillRect(366+i*5,252-i*2,1,1)}
+cursorFlag(F,438,222,'#f0c766');
+chevron(F,5,206,'w','#eadfc6');chevron(F,634,178,'e','#ec6960');
+pips(document.getElementById('pips'),['gold','gold','white',null]);
+// herald line just under the top bar, outlined in-world style
+
+
+// ---------- top bar (same in all modes) ----------
+TOP.innerHTML=`
+ <div class="ln" style="left:6px;top:3px"><i class="g" data-g="coin"></i> <span class="gold">74</span> <span class="dim">+14</span></div>
+ <div class="ln" style="left:0;right:0;top:3px;text-align:center">11:42</div>
+ <div style="position:absolute;left:340px;top:7px;width:34px;height:1px;background:#2a221b"></div>
+ <div style="position:absolute;left:340px;top:7px;width:8px;height:1px;background:#ec6960"></div>
+ <div class="ln" style="right:6px;top:3px;text-align:right"><span class="dim">#4 OF 20</span> <i class="g" data-g="crown" data-c="#e0a93e"></i> <span class="gold">388</span></div>
+ <div class="ln" style="left:0;right:0;top:14px;text-align:center;color:#cfb887">THE SHRINE OF ASH IS CONTESTED</div>
+ <div class="ln" style="right:6px;top:14px;text-align:right"><span style="color:#86a9db">ALDRIC 412</span> <span class="sep">·</span> <span style="color:#ec6960">MORGWEN 301</span></div>
+ <div class="ln dim" style="left:6px;top:14px">THE KEEP OF EDRIC</div>`;
+const hand=[['levy-spears',40,1],['crossbows',60,1],['knights',100,0.74],['ogre-mercs',110,0.6],['flagellants',30,1],['rat-catchers',40,1],['great-cannon',120,0.5],['hedge-wizard',70,1]];
+
+if(mode==='status'){
+ // minimap: 7x7 of 5x2 cells, no gutters, fits the 16px bar
+ BOT.innerHTML=`<canvas id="mm" width="50" height="22" style="position:absolute;left:6px;top:1px"></canvas>
+  <div id="mus" style="position:absolute;left:84px;top:0;height:24px"></div>
+  <div class="ln" style="right:6px;top:8px"><span class="dim">Q</span> <span class="u">MARCH</span>  <span class="dim">W HOLD  E RAID</span></div>`;
+ const m=document.getElementById('mm').getContext('2d');
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++){const o=OWN[r+','+c],k=GRID[r][c];m.fillStyle=o==='Y'?'#ce9c3c':o?o:(k==='S'||k==='C'?'#85868d':'#3c332b');m.fillRect(1+c*7,1+r*3,6,2)}
+ m.strokeStyle='#eadfc6';m.strokeRect(21.5,6.5,7,3);m.fillStyle='#ec6960';m.fillRect(26,4,1,1);m.fillRect(19,10,1,1);
+ // muster: head-and-shoulders crop + cost
+ const mus=document.getElementById('mus');
+ hand.forEach(([u,c,f],i)=>{const ok=f>=1;mus.insertAdjacentHTML('beforeend',`<div style="position:absolute;left:${i*50}px;top:0;width:48px;height:24px">
+   <div class="ln dim" style="left:0;top:8px">${i+1}</div>
+   <div style="position:absolute;left:7px;top:2px;width:22px;height:21px;overflow:hidden;display:flex;justify-content:center;align-items:flex-end"><img src="bust-${u}.png" style="${ok?'':'filter:grayscale(1) brightness(.6)'}"></div>
+   <div class="ln ${ok?'gold':'dim'}" style="left:28px;top:8px">${c}</div></div>`)});
+}else{
+ BOT.innerHTML=`<canvas id="mm" width="71" height="43" style="position:absolute;left:6px;top:2px"></canvas>
+  <div id="mus" style="position:absolute;left:176px;top:3px;width:288px;height:40px"></div>
+  <div class="ln" style="right:6px;top:6px;color:#f0c766">LEVY SPEARS ×2</div>
+  <div class="ln" style="right:6px;top:20px"><span class="u">MARCH</span>  <span class="dim">HOLD  RAID</span></div>
+  <div class="ln dim" style="right:6px;top:30px">Q      W     E  </div>`;
+ gridMinimap(document.getElementById('mm').getContext('2d'),{cw:9,ch:5});
+ muster(document.getElementById('mus'),hand);
+ // N/S exit chevrons live in the bars
+ BOT.insertAdjacentHTML('beforeend',`<div class="ln" style="left:0;right:0;top:-1px;text-align:center;color:#8c7b66;font-size:16px">${''}</div>`);
+}
+glyphs();
+</script>
+</body>

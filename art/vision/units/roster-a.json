@@ -1,0 +1,201 @@
+{
+  "image": "roster-a.png",
+  "gold": "roster-a-gold.png",
+  "width": 640,
+  "height": 360,
+  "coordinates": "Native pixels from top left; right and bottom exclusive.",
+  "squads": [
+    {
+      "id": 1,
+      "card": "Levy Spears",
+      "family": "Line",
+      "bounds": {
+        "x": 97,
+        "y": 147,
+        "width": 45,
+        "height": 41
+      },
+      "label": {
+        "x": 60,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00100",
+        "11111",
+        "11111",
+        "01110",
+        "00100"
+      ]
+    },
+    {
+      "id": 4,
+      "card": "Shieldwall",
+      "family": "Line",
+      "bounds": {
+        "x": 232,
+        "y": 147,
+        "width": 45,
+        "height": 41
+      },
+      "label": {
+        "x": 195,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "11111",
+        "11111",
+        "11111",
+        "01110",
+        "00100"
+      ]
+    },
+    {
+      "id": 5,
+      "card": "Halberdiers",
+      "family": "Line",
+      "bounds": {
+        "x": 372,
+        "y": 147,
+        "width": 46,
+        "height": 41
+      },
+      "label": {
+        "x": 335,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "10010",
+        "11111",
+        "10111",
+        "10000",
+        "10000"
+      ]
+    },
+    {
+      "id": 6,
+      "card": "Greatswords",
+      "family": "Line",
+      "bounds": {
+        "x": 510,
+        "y": 147,
+        "width": 46,
+        "height": 41
+      },
+      "label": {
+        "x": 473,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00011",
+        "00111",
+        "01100",
+        "11100",
+        "11100"
+      ]
+    },
+    {
+      "id": 7,
+      "card": "Flagellants",
+      "family": "Line",
+      "bounds": {
+        "x": 97,
+        "y": 228,
+        "width": 46,
+        "height": 42
+      },
+      "label": {
+        "x": 60,
+        "y": 274,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "01100",
+        "00010",
+        "10010",
+        "10111",
+        "00010"
+      ]
+    },
+    {
+      "id": 2,
+      "card": "Crossbows",
+      "family": "Shot",
+      "bounds": {
+        "x": 232,
+        "y": 231,
+        "width": 47,
+        "height": 41
+      },
+      "label": {
+        "x": 195,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "01110",
+        "10101",
+        "11111",
+        "00100",
+        "00100"
+      ]
+    },
+    {
+      "id": 8,
+      "card": "Longbows",
+      "family": "Shot",
+      "bounds": {
+        "x": 372,
+        "y": 231,
+        "width": 45,
+        "height": 41
+      },
+      "label": {
+        "x": 335,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "11100",
+        "10010",
+        "10011",
+        "10010",
+        "11100"
+      ]
+    },
+    {
+      "id": 9,
+      "card": "Handgunners",
+      "family": "Shot",
+      "bounds": {
+        "x": 510,
+        "y": 231,
+        "width": 47,
+        "height": 41
+      },
+      "label": {
+        "x": 473,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00001",
+        "01111",
+        "11100",
+        "11000",
+        "10000"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "lib": ["ES2022", "DOM"],
+    "types": ["bun-types"],
+    "skipLibCheck": true
+  },
+  "include": ["shared", "server", "client/src", "tools"]
+}

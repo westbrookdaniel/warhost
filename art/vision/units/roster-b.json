@@ -1,0 +1,201 @@
+{
+  "image": "roster-b.png",
+  "gold": "roster-b-gold.png",
+  "width": 640,
+  "height": 360,
+  "coordinates": "Native pixels from top left; right and bottom exclusive.",
+  "squads": [
+    {
+      "id": 3,
+      "card": "Knights",
+      "family": "Horse",
+      "bounds": {
+        "x": 93,
+        "y": 144,
+        "width": 62,
+        "height": 44
+      },
+      "label": {
+        "x": 60,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00100",
+        "01110",
+        "11111",
+        "11101",
+        "11100"
+      ]
+    },
+    {
+      "id": 10,
+      "card": "Outriders",
+      "family": "Horse",
+      "bounds": {
+        "x": 228,
+        "y": 144,
+        "width": 61,
+        "height": 44
+      },
+      "label": {
+        "x": 195,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00100",
+        "01110",
+        "11011",
+        "01110",
+        "00100"
+      ]
+    },
+    {
+      "id": 11,
+      "card": "Border Reivers",
+      "family": "Horse",
+      "bounds": {
+        "x": 368,
+        "y": 143,
+        "width": 60,
+        "height": 45
+      },
+      "label": {
+        "x": 335,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00110",
+        "11111",
+        "11110",
+        "01100",
+        "01100"
+      ]
+    },
+    {
+      "id": 12,
+      "card": "War Hounds",
+      "family": "Beast",
+      "bounds": {
+        "x": 510,
+        "y": 147,
+        "width": 46,
+        "height": 41
+      },
+      "label": {
+        "x": 473,
+        "y": 192,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "01010",
+        "01010",
+        "10101",
+        "01110",
+        "01110"
+      ]
+    },
+    {
+      "id": 13,
+      "card": "Ogre Mercs",
+      "family": "Big",
+      "bounds": {
+        "x": 93,
+        "y": 227,
+        "width": 61,
+        "height": 45
+      },
+      "label": {
+        "x": 60,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00011",
+        "00111",
+        "01111",
+        "11110",
+        "10000"
+      ]
+    },
+    {
+      "id": 14,
+      "card": "Troll Pack",
+      "family": "Big",
+      "bounds": {
+        "x": 228,
+        "y": 228,
+        "width": 61,
+        "height": 44
+      },
+      "label": {
+        "x": 195,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00000",
+        "10001",
+        "10001",
+        "11011",
+        "01010"
+      ]
+    },
+    {
+      "id": 23,
+      "card": "Rat-catchers",
+      "family": "Rogue",
+      "bounds": {
+        "x": 372,
+        "y": 231,
+        "width": 50,
+        "height": 41
+      },
+      "label": {
+        "x": 335,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "00110",
+        "01001",
+        "00101",
+        "00011",
+        "11110"
+      ]
+    },
+    {
+      "id": 24,
+      "card": "Prospectors",
+      "family": "Rogue",
+      "bounds": {
+        "x": 510,
+        "y": 231,
+        "width": 45,
+        "height": 41
+      },
+      "label": {
+        "x": 473,
+        "y": 276,
+        "width": 120,
+        "height": 15
+      },
+      "glyph": [
+        "01110",
+        "11111",
+        "00100",
+        "00100",
+        "00100"
+      ]
+    }
+  ]
+}

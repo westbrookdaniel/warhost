@@ -4,7 +4,7 @@ import { text, textWidth, BONE, DIM, GOLD, INK } from './text';
 import { sfxClick } from './audio';
 
 export const W = 640, H = 432, TOP = 26, BOT = 46, VIEW_H = 360, VY = TOP;
-export type Scene = 'boot' | 'title' | 'options' | 'credits' | 'join' | 'lobby' | 'game';
+export type Scene = 'boot' | 'title' | 'options' | 'credits' | 'join' | 'create' | 'lobby' | 'game';
 export interface Opts { master: number; music: number; sfx: number; scale: number; colours: 'relative' | 'true'; cadence: 'full' | 'steady' | 'off'; pulse: boolean; prompts: boolean; botLevel: number }
 const defaults: Opts = { master: 0.8, music: 0.5, sfx: 0.8, scale: 0, colours: 'relative', cadence: 'full', pulse: false, prompts: true, botLevel: 2 };
 const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? { ...d, ...JSON.parse(v) } : d; } catch { return d; } };

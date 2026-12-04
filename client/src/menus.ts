@@ -20,29 +20,20 @@ const title = (ctx: CanvasRenderingContext2D, s: string, y = 44) => text(ctx, s,
 
 export function drawTitle(ctx: CanvasRenderingContext2D) {
   backdrop(ctx, 0.74);
-  text(ctx, 'WARHOST', W / 2, 70, { align: 'center', scale: 4, color: BONE, outline: INK });
-  text(ctx, 'TWENTY LORDS · ONE MARCH · FIFTEEN MINUTES', W / 2, 112, { align: 'center', color: DIM, outline: INK });
-  // name field
-  const nx = W / 2, ny = 150, editing = S.editing === 'name';
-  text(ctx, 'YOUR NAME', nx, ny - 12, { align: 'center', color: '#6e6050', outline: INK });
-  const nm = S.name + (editing && Math.floor(now() * 2) % 2 ? '_' : '');
-  const hv = region(nx - 90, ny - 3, 180, 14, () => { S.editing = 'name'; });
-  text(ctx, nm, nx, ny, { align: 'center', color: editing ? GOLD : hv ? GOLD : BONE, outline: INK });
-  ctx.fillStyle = editing ? GOLD : '#4a3c30'; ctx.fillRect(nx - 80, ny + 10, 160, 1);
-  let y = 182;
-  word(ctx, 'PLAY', W / 2, y, () => go('quick'), { align: 'center', scale: 2 }); y += 30;
-  word(ctx, S.seen.tutorial ? 'TUTORIAL' : 'NEW? LEARN TO PLAY', W / 2, y, () => go('tutorial'), { align: 'center', color: S.seen.tutorial ? undefined : GOLD }); y += 16;
+  const logo = img.logo;
+  ctx.drawImage(logo, Math.round((W - logo.width) / 2), Math.round(70 - logo.height / 2));
+  let y = 140;
+  word(ctx, 'TUTORIAL', W / 2, y, () => go('tutorial'), { align: 'center', color: S.seen.tutorial ? undefined : GOLD }); y += 16;
   word(ctx, 'PRACTICE WITH BOTS', W / 2 - 30, y, () => go('practice'), { align: 'center' });
   { const o = S.opts, lv = BOT_LEVELS[o.botLevel].name;
     word(ctx, '<', W / 2 + 44, y, () => { o.botLevel = Math.max(0, o.botLevel - 1); saveOpts(); }, {});
     text(ctx, lv, W / 2 + 96, y, { align: 'center', color: o.botLevel >= 3 ? RED : DIM, outline: INK });
     word(ctx, '>', W / 2 + 140, y, () => { o.botLevel = Math.min(4, o.botLevel + 1); saveOpts(); }, {}); }
   y += 16;
-  word(ctx, 'CREATE A ROOM', W / 2, y, () => go('create'), { align: 'center' }); y += 16;
-  word(ctx, 'JOIN WITH A CODE', W / 2, y, () => { S.scene = 'join'; S.code = ''; S.editing = 'code'; }, { align: 'center' }); y += 16;
+  word(ctx, 'CREATE A ROOM', W / 2, y, () => { S.scene = 'create'; S.editing = ''; }, { align: 'center' }); y += 16;
+  word(ctx, 'JOIN A ROOM', W / 2, y, () => { S.scene = 'join'; S.code = ''; S.editing = 'code'; }, { align: 'center' }); y += 16;
   word(ctx, 'OPTIONS', W / 2, y, () => { S.back = 'title'; S.scene = 'options'; }, { align: 'center' }); y += 16;
   word(ctx, 'CREDITS', W / 2, y, () => { S.scene = 'credits'; }, { align: 'center' });
-  text(ctx, 'NO ACCOUNT · SHARE THE LINK · FRIENDS DROP IN', W / 2, H - 30, { align: 'center', color: '#6e6050' });
   errLine(ctx);
 }
 export function go(kind: 'quick' | 'practice' | 'create' | 'tutorial') {
@@ -53,20 +44,39 @@ export function go(kind: 'quick' | 'practice' | 'create' | 'tutorial') {
   (S as any).practice = kind === 'practice' || kind === 'tutorial';
   if (kind === 'tutorial') startTutorial();
 }
+// your name, shown and editable where you enter a room with other people
+function nameField(ctx: CanvasRenderingContext2D, ny: number) {
+  const nx = W / 2, editing = S.editing === 'name';
+  text(ctx, 'YOUR NAME', nx, ny - 12, { align: 'center', color: '#6e6050', outline: INK });
+  const nm = S.name + (editing && Math.floor(now() * 2) % 2 ? '_' : '');
+  const hv = region(nx - 90, ny - 3, 180, 14, () => { S.editing = 'name'; });
+  text(ctx, nm, nx, ny, { align: 'center', color: editing ? GOLD : hv ? GOLD : BONE, outline: INK });
+  ctx.fillStyle = editing ? GOLD : '#4a3c30'; ctx.fillRect(nx - 80, ny + 10, 160, 1);
+}
+export function drawCreate(ctx: CanvasRenderingContext2D) {
+  backdrop(ctx); title(ctx, 'CREATE A ROOM', 90);
+  text(ctx, 'YOU GET A FOUR-LETTER CODE TO SHARE WITH FRIENDS', W / 2, 120, { align: 'center', color: DIM, outline: INK });
+  nameField(ctx, 170);
+  word(ctx, 'CREATE', W / 2 + 60, 230, () => go('create'), { align: 'center' });
+  word(ctx, 'BACK', W / 2 - 60, 230, () => { S.scene = 'title'; S.editing = ''; saveName(); }, { align: 'center' });
+  errLine(ctx);
+}
 export function drawJoin(ctx: CanvasRenderingContext2D) {
-  backdrop(ctx); title(ctx, 'JOIN A ROOM', 90);
-  text(ctx, 'TYPE THE FOUR-LETTER CODE', W / 2, 130, { align: 'center', color: DIM, outline: INK });
+  backdrop(ctx); title(ctx, 'JOIN A ROOM', 70);
+  nameField(ctx, 120);
+  text(ctx, 'TYPE THE FOUR-LETTER CODE', W / 2, 152, { align: 'center', color: DIM, outline: INK });
   const code = (S.code + '____').slice(0, 4);
-  for (let i = 0; i < 4; i++) text(ctx, code[i], W / 2 - 54 + i * 36, 160, { align: 'center', scale: 4, color: S.code[i] ? GOLD : '#4a3c30', outline: INK });
-  word(ctx, 'JOIN', W / 2 + 60, 230, () => { if (S.code.length === 4) { initAudio(); S.net.send({ t: 'join', code: S.code, name: S.name, token: localTok(S.code) }); } }, { align: 'center', disabled: S.code.length !== 4 });
-  word(ctx, 'BACK', W / 2 - 60, 230, () => { S.scene = 'title'; S.editing = ''; }, { align: 'center' });
+  region(W / 2 - 72, 168, 144, 40, () => { S.editing = 'code'; saveName(); });
+  for (let i = 0; i < 4; i++) text(ctx, code[i], W / 2 - 54 + i * 36, 176, { align: 'center', scale: 4, color: S.code[i] ? GOLD : S.editing === 'code' ? '#6e6050' : '#4a3c30', outline: INK });
+  word(ctx, 'JOIN', W / 2 + 60, 230, () => { if (S.code.length === 4) { initAudio(); saveName(); S.net.send({ t: 'join', code: S.code, name: S.name, token: localTok(S.code) }); } }, { align: 'center', disabled: S.code.length !== 4 });
+  word(ctx, 'BACK', W / 2 - 60, 230, () => { S.scene = 'title'; S.editing = ''; saveName(); }, { align: 'center' });
   errLine(ctx);
 }
 const localTok = (c: string) => { try { return localStorage.getItem('warhost.seat.' + c) || ''; } catch { return ''; } };
 export function drawCredits(ctx: CanvasRenderingContext2D) {
   backdrop(ctx); title(ctx, 'CREDITS', 70);
-  const lines = ['DESIGN, CODE AND DIRECTION', 'DAN WITH CLAUDE', '', 'ART', 'ASTRA, BAKED TO A 48-COLOUR PALETTE', '', 'TYPE', 'GELATIN MONO TTF BY VOID, AFTER GELATIN MONO', 'BY LOREN SCHMIDT · CC BY-SA 4.0', 'ARCADE.ITCH.IO/GELATIN-MONO-TTF', '', 'SOUND', 'SYNTHESISED LIVE IN YOUR BROWSER'];
-  lines.forEach((l, i) => text(ctx, l, W / 2, 110 + i * 14, { align: 'center', color: i % 4 === 0 ? GOLD : BONE, outline: INK }));
+  const lines = ['TYPE', 'GELATIN MONO TTF BY VOID, AFTER GELATIN MONO', 'BY LOREN SCHMIDT · CC BY-SA 4.0', 'ARCADE.ITCH.IO/GELATIN-MONO-TTF'];
+  lines.forEach((l, i) => text(ctx, l, W / 2, 150 + i * 14, { align: 'center', color: i === 0 ? GOLD : BONE, outline: INK }));
   word(ctx, 'BACK', W / 2, H - 70, () => { S.scene = 'title'; }, { align: 'center' });
 }
 export function drawOptions(ctx: CanvasRenderingContext2D) {

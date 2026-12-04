@@ -16,9 +16,10 @@ const toCanvas = (i: CanvasImageSource & { width: number; height: number }, flip
 export async function loadAssets(progress: (f: number) => void) {
   const screens = [...new Set([...MAP.map(s => s.art), 'keep-top', 'shrine', 'mine', 'ruin', 'crown', 'waste'])];
   const jobs: Promise<void>[] = [];
-  let done = 0; const total = screens.length + 4;
+  let done = 0; const total = screens.length + 5;
   const tick = () => progress(++done / total);
   for (const s of screens) jobs.push(load(`art/screens/${s}.png`).then(i => { img[s] = toCanvas(i); img[s + ':flip'] = toCanvas(i, true); tick(); }));
+  jobs.push(load('art/logo.png').then(i => { img.logo = toCanvas(i); tick(); }));
   jobs.push(load('art/units.png').then(i => { img.units = toCanvas(i); tick(); }));
   jobs.push(fetch('art/units.json').then(r => r.json()).then(j => { unitRects = j.rects; tick(); }));
   jobs.push(load('art/screens/diegetic.png').then(i => { img.dieg = toCanvas(i); tick(); }));

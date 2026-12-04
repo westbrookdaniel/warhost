@@ -8,7 +8,7 @@ import { drawWorld, drawn, exitAt } from './render';
 import { drawTutorial, tutorialKey } from './tutorial';
 import { ZOOMS, toWorld, screenAtCanvas, setView, tickView } from './view';
 import { drawHud, MM } from './hud';
-import { drawTitle, drawJoin, drawCredits, drawOptions, drawLobby, drawPick, drawUpgrade, drawPause, drawHelp, drawEnd, drawPrompts, applyOpts, go } from './menus';
+import { drawTitle, drawJoin, drawCreate, drawCredits, drawOptions, drawLobby, drawPick, drawUpgrade, drawPause, drawHelp, drawEnd, drawPrompts, applyOpts, go } from './menus';
 import { initAudio, sfxDrum, sfxMuster, sfxDeny, sfxHorn, sfxClash, sfxShot, sfxDeath, sfxBoom, sfxOrder, sfxCoin, musicTick, startMusic, stopMusic } from './audio';
 
 const cv = document.getElementById('c') as HTMLCanvasElement;
@@ -58,7 +58,7 @@ S.net.on(m => {
     case 'net': S.netUp = m.up; break;
     case 'err': error(m.msg); if (m.msg.includes('NO SUCH') || m.msg.includes('BEGUN')) { try { localStorage.removeItem('warhost.lastRoom'); } catch {} } break;
     case 'joined': S.host = m.host; if (S.scene !== 'game') S.scene = 'lobby'; history.replaceState(null, '', '/' + m.code); break;
-    case 'lobby': S.lobby = m; S.host = !!m.seats.find((s: any) => s.host && s.name === S.name) || S.host; if (S.scene === 'title' || S.scene === 'join') S.scene = 'lobby';
+    case 'lobby': S.lobby = m; S.host = !!m.seats.find((s: any) => s.host && s.name === S.name) || S.host; if (S.scene === 'title' || S.scene === 'join' || S.scene === 'create') S.scene = 'lobby';
       if (S.ended && !m.inGame) { /* stay on end screen until host restarts */ } break;
     case 'start': S.you = m.you; S.players = m.players; S.len = m.len; S.scene = 'game'; S.ended = false; S.sel.clear(); S.net.reset(); S.corpses = []; S.lastSquads.clear();
       { const me = m.players.find((p: any) => p.id === m.you); const ks = MAP.find(s => s.kind === 'keep' && s.slot === me?.slot); if (ks) S.camera = ks.i; }
@@ -211,7 +211,7 @@ window.addEventListener('keydown', e => {
   initAudio();
   if (S.editing) {
     const isName = S.editing === 'name';
-    if (e.key === 'Enter' || e.key === 'Escape') { S.editing = isName ? '' : S.editing; if (isName) saveName(); if (!isName && e.key === 'Enter' && S.code.length === 4) S.net.send({ t: 'join', code: S.code, name: S.name, token: tok(S.code) }); return; }
+    if (e.key === 'Enter' || e.key === 'Escape') { S.editing = isName ? (S.scene === 'join' ? 'code' : '') : S.editing; if (isName) saveName(); if (isName && e.key === 'Enter' && S.scene === 'create') { go('create'); return; } if (!isName && e.key === 'Enter' && S.code.length === 4) S.net.send({ t: 'join', code: S.code, name: S.name, token: tok(S.code) }); return; }
     if (e.key === 'Backspace') { if (isName) S.name = S.name.slice(0, -1); else S.code = S.code.slice(0, -1); e.preventDefault(); return; }
     if (e.key.length === 1) {
       const ch = e.key.toUpperCase();
@@ -274,6 +274,7 @@ function loop() {
 function frame(dt: number) {
   if (S.scene === 'title') drawTitle(ctx);
   else if (S.scene === 'join') drawJoin(ctx);
+  else if (S.scene === 'create') drawCreate(ctx);
   else if (S.scene === 'credits') drawCredits(ctx);
   else if (S.scene === 'lobby') drawLobby(ctx);
   else if (S.scene === 'options') { if (S.back === 'game' && S.meta) drawGame(dt); drawOptions(ctx); }

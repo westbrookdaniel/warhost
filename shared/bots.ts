@@ -128,7 +128,7 @@ function chooseGoal(g: Game, p: Player, m: BotMind, mine: Squad[], threat: boole
   if ((BOT_LEVELS[p.level] ?? BOT_LEVELS[2]).raid && (power > 260 || m.style === 'raider')) for (const q of g.players) if (q.id !== p.id && q.keep.alive && g.t > q.keep.shieldUntil) opts.push({ s: q.keep.screen, v: ((m.style === "raider" ? 4 : 2.2) + (q.id === g.leader ? 2 : 0)) / dist(q.keep.screen) });
   for (const s of g.squads.values()) if ((s as any).roam && power > 80) opts.push({ s: screenAt(s.x, s.y), v: 2.5 / dist(screenAt(s.x, s.y)) });
   for (const s of g.squads.values()) if (s.bandit === 'warlord') opts.push({ s: screenAt(s.x, s.y), v: (power > 160 ? 3 + g.warlordGlory(s) / 30 : 0.5) / dist(screenAt(s.x, s.y)) });
-  opts.push({ s: MAP.find(s => s.outskirtOf === p.slot && s.kind === 'outskirt')?.i ?? here, v: 0.4 });
+  opts.push({ s: MAP.find(s => s.outskirtOf === p.slot)?.i ?? here, v: 0.4 });
   opts.sort((a, b) => b.v - a.v + (g.rnd() - .5) * 0.3);
   const best = opts.find(o => !g.burnt.has(o.s)) ?? opts[0];
   if (MAP[best.s].kind === 'keep') { const q = g.players.find(q => q.keep.screen === best.s); if (q) return { x: q.keep.x + 50, y: q.keep.y + 50 }; }

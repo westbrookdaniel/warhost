@@ -115,7 +115,7 @@ function nextObjective() {
   return '';
 }
 function coin(ctx: CanvasRenderingContext2D, x: number, y: number) { ctx.fillStyle = INK; ctx.fillRect(x, y, 8, 8); ctx.fillStyle = '#9c691d'; ctx.fillRect(x + 1, y + 1, 6, 6); ctx.fillStyle = GOLD; ctx.fillRect(x + 1, y + 1, 5, 5); ctx.fillStyle = '#ce9c3c'; ctx.fillRect(x + 3, y + 2, 1, 4); }
-export const MM = { cw: 8, ch: 4, g: 1 };
+export const MM = { cw: 10, ch: 5, g: 1 };
 let lastGlory = 0, gain = 0, gainT = -9;
 // the whole standing, over the right side of the view
 function board(ctx: CanvasRenderingContext2D) {

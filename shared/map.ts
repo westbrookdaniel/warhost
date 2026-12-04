@@ -1,17 +1,19 @@
-// The 8x8 grid of screens (docs/MAP_SCREENS.md). Every keep is >= 3 exits from every other keep.
+// The 6x6 grid of screens: twenty keeps round the rim, a ring of eight mines and four shrines inside it, and the
+// Crown's four screens at the heart. Paintings (and their walk masks) are borrowed from the painted set by kind.
 import MANIFEST from '../client/public/art/screens/manifest.json';
-export const N = 8, SW = 640, SH = 360;
+export const N = 6, SW = 640, SH = 360;
 export const len2 = (dx: number, dy: number) => Math.sqrt(dx * dx + dy * dy);
 export type Kind = 'keep' | 'approach' | 'hold' | 'outskirt' | 'mine' | 'shrine' | 'crown';
 export interface Screen {
   i: number; r: number; c: number; ring: number; kind: Kind; name: string;
   exits: Partial<Record<Side, { x: number; y: number }>>; // world-local exit points
   links: number[];        // neighbour screen indices with an open edge
-  side: number;           // which side of the map this outer screen belongs to (0..3), -1 for inner
+  side: number;           // which side of the map this screen belongs to (0..3), -1 for the Crown
   slot: number;           // keep slot index 0..19 for keeps, -1 otherwise
-  outskirtOf: number;     // keep slot this outskirt/approach belongs to, -1 otherwise
+  outskirtOf: number;     // the keep slot whose home mine this is, -1 otherwise
   feature: { x: number; y: number }; // where the keep/mine/shrine sits on the screen
   art: string; flip: boolean; camp: { x: number; y: number }; extra: Record<string, any>;
+  src: number;            // which painted slot (art, exits, walk mask) this screen borrows
 }
 export type Side = 'n' | 'e' | 's' | 'w';
 
@@ -24,52 +26,53 @@ const NAMES = ['ASH', 'BRAMBLE', 'CROW', 'DUNMORE', 'ELDER', 'FENN', 'GALLOWS', 
 export function buildMap(): Screen[] {
   const S: Screen[] = [];
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const ring = ringOf(r, c);
-    S.push({ i: idx(r, c), r, c, ring, kind: (['hold', 'outskirt', 'mine', 'crown'] as Kind[])[ring], name: '', exits: {}, links: [], side: -1, slot: -1, outskirtOf: -1, feature: { x: 320, y: 170 }, art: 'mine', flip: c >= 4, camp: { x: 532, y: 70 }, extra: {} });
+    const ring = ringOf(r, c), corner1 = ring === 1 && (r === 1 || r === N - 2) && (c === 1 || c === N - 2);
+    S.push({ i: idx(r, c), r, c, ring, kind: ring === 0 ? 'keep' : ring === 1 ? (corner1 ? 'shrine' : 'mine') : 'crown', name: '', exits: {}, links: [], side: -1, slot: -1, outskirtOf: -1, feature: { x: 320, y: 170 }, art: 'mine', flip: false, camp: { x: 532, y: 70 }, extra: {}, src: -1 });
   }
   const at = (r: number, c: number) => S[idx(r, c)];
   const link = (a: Screen, b: Screen) => { if (!a.links.includes(b.i)) { a.links.push(b.i); b.links.push(a.i); } };
-  let slot = 0;
-  // side keeps, clockwise: top, right, bottom, left (positions 2..5)
-  const sides: [number, number, number, number][] = []; // keep r,c, outskirt r,c
-  for (let i = 2; i < 6; i++) sides.push([0, i, 1, i]);
-  for (let i = 2; i < 6; i++) sides.push([i, 7, i, 6]);
-  for (let i = 5; i > 1; i--) sides.push([7, i, 6, i]);
-  for (let i = 5; i > 1; i--) sides.push([i, 0, i, 1]);
-  const corners: [number, number, number, number, number, number][] = [
-    [0, 0, 0, 1, 1, 1], [0, 7, 1, 7, 1, 6], [7, 7, 7, 6, 6, 6], [7, 0, 6, 0, 6, 1]];
-  // interleave corners so slot order runs around the ring
-  const order: { keep: [number, number]; via?: [number, number]; out: [number, number]; side: number }[] = [];
-  for (let s = 0; s < 4; s++) {
-    const [kr, kc, ar, ac, or, oc] = corners[s];
-    order.push({ keep: [kr, kc], via: [ar, ac], out: [or, oc], side: s });
-    for (let j = 0; j < 4; j++) { const [a, b, c2, d] = sides[s * 4 + j]; order.push({ keep: [a, b], out: [c2, d], side: s }); }
+  // keeps clockwise round the rim from the top-left corner, five to a side
+  const rim: [number, number][] = [];
+  for (let c = 0; c < N - 1; c++) rim.push([0, c]);
+  for (let r = 0; r < N - 1; r++) rim.push([r, N - 1]);
+  for (let c = N - 1; c > 0; c--) rim.push([N - 1, c]);
+  for (let r = N - 1; r > 0; r--) rim.push([r, 0]);
+  rim.forEach(([r, c], k) => {
+    const s = at(r, c); s.slot = k; s.side = Math.floor(k / 5);
+    const corner = (r === 0 || r === N - 1) && (c === 0 || c === N - 1);
+    if (corner) return; // corner keeps open onto their two neighbouring keeps
+    const ir = r === 0 ? 1 : r === N - 1 ? N - 2 : r, ic = c === 0 ? 1 : c === N - 1 ? N - 2 : c, inner = at(ir, ic);
+    link(s, inner); if (inner.kind === 'mine') { inner.outskirtOf = k; inner.side = s.side; } else if (inner.side < 0) inner.side = s.side;
+  });
+  for (const [r, c] of [[0, 0], [0, N - 1], [N - 1, N - 1], [N - 1, 0]]) {
+    const s = at(r, c);
+    link(s, at(r, c === 0 ? 1 : N - 2)); link(s, at(r === 0 ? 1 : N - 2, c));
   }
-  for (const o of order) {
-    const k = at(...o.keep); k.kind = 'keep'; k.slot = slot; k.side = o.side;
-    const out = at(...o.out); out.outskirtOf = slot; out.side = o.side;
-    if (o.via) { const v = at(...o.via); v.kind = 'approach'; v.outskirtOf = slot; v.side = o.side; link(k, v); link(v, out); }
-    else link(k, out);
-    slot++;
+  // the inner ring runs all the way round and opens onto the Crown
+  for (const s of S) if (s.ring >= 1) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+    const r = s.r + dr, c = s.c + dc; if (r >= N || c >= N) continue;
+    const t = at(r, c); if (t.ring >= 1 && (t.ring === s.ring || true)) link(s, t);
   }
-  for (const [hr, hc, or, oc] of [[0, 6, 1, 6], [6, 7, 6, 6], [7, 1, 6, 1], [1, 0, 1, 1]]) {
-    const h = at(hr, hc); h.kind = 'hold'; h.side = hr === 0 ? 0 : hc === 7 ? 1 : hr === 7 ? 2 : 3; link(h, at(or, oc));
-  }
-  for (const s of S) {
-    if (s.ring === 1) for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
-      const r = s.r + dr, c = s.c + dc; if (r < 0 || c < 0 || r >= N || c >= N) continue;
-      const t = at(r, c); if (t.ring === 1 || t.ring === 2) link(s, t);
-    }
-    if (s.ring === 2) for (const [dr, dc] of [[0, 1], [1, 0]]) { const t = at(s.r + dr, s.c + dc); if (t.ring === 2) link(s, t); }
-  }
-  const shrines = [[2, 3, 3, 3], [3, 5, 3, 4], [5, 4, 4, 4], [4, 2, 4, 3]];
-  for (const [r, c, r2, c2] of shrines) { at(r, c).kind = 'shrine'; link(at(r, c), at(r2, c2)); }
-  for (const [a, b] of [[[3, 3], [3, 4]], [[3, 4], [4, 4]], [[4, 4], [4, 3]], [[4, 3], [3, 3]]]) link(at(a[0], a[1]), at(b[0], b[1]));
   // exits at edge midpoints toward each linked neighbour
   for (const s of S) for (const j of s.links) {
     const t = S[j];
     const side: Side = t.r < s.r ? 'n' : t.r > s.r ? 's' : t.c > s.c ? 'e' : 'w';
     s.exits[side] = side === 'n' ? { x: 320, y: 6 } : side === 's' ? { x: 320, y: 354 } : side === 'e' ? { x: 634, y: 180 } : { x: 6, y: 180 };
+  }
+  // borrow a painting of the same kind whose roads best match this screen's exits (each used as evenly as possible)
+  const slots = (MANIFEST as any).slots as any[], used = new Map<number, number>();
+  const prefix: Record<string, string[]> = { keep: ['keep-'], mine: ['mine-', 'outskirt-'], shrine: ['shrine-'], crown: ['crown-'] };
+  for (const s of S) {
+    const want = Object.keys(s.exits);
+    const cands = slots.filter(m => prefix[s.kind].some(p => m.image.startsWith(p)));
+    let best = cands[0], bs = -1e9;
+    for (const m of cands) {
+      const have = Object.keys(m.exits ?? {});
+      let sc = want.filter(w => have.includes(w)).length * 3 - have.filter(h => !want.includes(h)).length - (used.get(m.slot) ?? 0) * 2;
+      if (s.kind === 'crown') sc += m.image === `crown-${s.r < N / 2 ? 'n' : 's'}${s.c < N / 2 ? 'w' : 'e'}.png` ? 100 : 0;
+      if (sc > bs) { bs = sc; best = m; }
+    }
+    s.src = best.slot; used.set(best.slot, (used.get(best.slot) ?? 0) + 1);
   }
   let n = 0;
   for (const s of S) {
@@ -81,7 +84,7 @@ export function buildMap(): Screen[] {
     const [art, fx, fy] = F[s.kind];
     s.art = art; s.feature = { x: s.flip ? SW - fx : fx, y: fy }; s.camp = { x: s.flip ? SW - 532 : 532, y: 70 };
     // painted screen set: art, flip, exits and features come from the paintings (manifest.json, post-flip coords)
-    const m = (MANIFEST as any).slots?.find((x: any) => x.slot === s.i);
+    const m = (MANIFEST as any).slots?.find((x: any) => x.slot === s.src);
     if (m) {
       s.art = m.image.replace('.png', ''); s.flip = !!m.flip; s.extra = m.features;
       for (const [side, e] of Object.entries(m.exits as Record<string, { x: number; y: number }>)) if (s.exits[side as Side])
@@ -110,7 +113,7 @@ export function screenPath(a: number, b: number, blocked?: (s: number) => boolea
   if (a === b) return [a];
   const key = a * 100 + b;
   if (!blocked && pathCache.has(key)) return pathCache.get(key)!;
-  const prev = new Int16Array(64).fill(-1); prev[a] = a; const q = [a];
+  const prev = new Int16Array(N * N).fill(-1); prev[a] = a; const q = [a];
   while (q.length) {
     const u = q.shift()!;
     if (u === b) break;

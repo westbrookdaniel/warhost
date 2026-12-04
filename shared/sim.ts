@@ -89,7 +89,7 @@ export class Game {
       p.offers.doctrines = this.pickN(DOCTRINES.map(d => d.id), 3);
     });
     // sealed sides become Waste; unused keep slots hold bandits
-    for (const s of MAP) if (s.side >= sidesActive && sidesActive < 4 && s.ring <= 1) this.burnt.add(s.i);
+    for (const s of MAP) if (s.side >= sidesActive && sidesActive < 4 && s.ring === 0) this.burnt.add(s.i);
     for (const s of MAP) {
       if (this.burnt.has(s.i)) continue;
       if (s.kind === 'keep') {
@@ -142,7 +142,7 @@ export class Game {
       }
       case 'rally': if (Number.isFinite(cmd.x) && Number.isFinite(cmd.y)) p.banner = this.clampWorld(cmd.x, cmd.y); break;
       case 'upgrade': this.upgrade(p, cmd.tier, cmd.c); break;
-      case 'camera': if (cmd.s >= 0 && cmd.s < 64) p.camera = cmd.s | 0; break;
+      case 'camera': if (cmd.s >= 0 && cmd.s < MAP.length) p.camera = cmd.s | 0; break;
       case 'strike': this.strike(p, cmd); break;
       case 'tutcamp': if (this.tutorial && this.phase === 'play' && !this.on(p.keep.screen).some(q => q.bandit === 'camp')) this.spawnBandit(MAP[p.keep.screen], 'camp'); break;
     }
@@ -248,7 +248,7 @@ export class Game {
       if (cross(sh.nextWake)) { sh.awakeUntil = this.t + MATCH.shrineAwake; sh.nextWake += this.tm(MATCH.shrinePulse * 4); this.log('shrine', `${MAP[sh.screen].name} AWAKENS`, this.near(sh.screen), sh.screen); }
     }
     for (const w of MATCH.warlords) if (cross(this.tm(w))) {
-      const holds = MAP.filter(s => s.kind === 'hold' && !this.burnt.has(s.i));
+      const holds = MAP.filter(s => (s.kind === 'hold' || s.kind === 'crown') && !this.burnt.has(s.i));
       const h = holds[Math.floor(this.rnd() * holds.length)]; if (h) { this.spawnBandit(h, 'warlord'); this.log('warlord', `A BANDIT WARLORD RISES AT ${h.name}: ${this.warlordGlory()} GLORY`, undefined, h.i); }
     }
     // a living warlord's bounty grows; the herald keeps crying it
@@ -281,7 +281,7 @@ export class Game {
   }
   blight(ring: number) {
     for (const s of MAP) if (s.ring <= ring) this.burnt.add(s.i);
-    this.log('blight', ring === 0 ? 'THE BLIGHT RISES' : ring === 1 ? 'THE BLIGHT TAKES THE OUTSKIRTS' : 'ONLY THE CROWN REMAINS');
+    this.log('blight', ring === 0 ? 'THE BLIGHT TAKES THE KEEPS' : 'ONLY THE CROWN REMAINS');
     // keeps in burnt ground fall back inward as war camps (no glory lost)
     for (const p of this.players) {
       if (!this.burnt.has(p.keep.screen)) continue;

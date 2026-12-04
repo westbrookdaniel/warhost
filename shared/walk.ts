@@ -2,7 +2,7 @@
 import { MAP, SW, SH, origin, screenAt } from './map';
 
 export const CELL = 8, GW = SW / CELL, GH = Math.ceil(SH / CELL);
-let grids: (Uint8Array | null)[] = new Array(64).fill(null);
+let grids: (Uint8Array | null)[] = new Array(MAP.length).fill(null);
 export const hasMasks = () => grids.some(Boolean);
 
 function decode(rle: number[]): Uint8Array {
@@ -102,5 +102,5 @@ const clampI = (v: number, n: number) => Math.max(0, Math.min(n - 1, v));
 
 // per-slot masks already baked post-flip (art/tools/bake_walk.py -> walk.json)
 export function loadSlotMasks(walk: Record<string, number[]>) {
-  loadMasks(Object.fromEntries(Object.entries(walk).map(([k, v]) => ['slot' + k, { walkableMask: { rle: v } }])), i => ({ art: 'slot' + i, flip: false }));
+  loadMasks(Object.fromEntries(Object.entries(walk).map(([k, v]) => ['slot' + k, { walkableMask: { rle: v } }])), i => ({ art: 'slot' + MAP[i].src, flip: false }));
 }

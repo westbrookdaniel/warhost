@@ -1,23 +1,23 @@
 // Trailer director (/?trailer, recorded by tools/trailer.ts). Drives the real client and a stepped server room
-// through a scripted cut: logo slam, Star Wars recede, a wide battle, zoom to your keep as the console slides in,
-// muster/select/attack, then hard cuts through a three-way mine fight, the warlord, the Blight closing in, a
-// countdown punch-in, the crowning, and the logo again.
-import { MAP, origin, SW, SH } from '../../shared/map';
+// through a scripted cut, always one screen at a time: your keep as the console slides in, muster/select/attack,
+// then dithered wipes with a caption into taking the Baron's mine, the warlord, and the Crown as the Blight
+// closes; a slow push toward the clock, then the logo and PLAY NOW. Sound renders offline on the film's clock.
 import { MATCH } from '../../shared/defs';
+import { N, origin, SW, SH } from '../../shared/map';
 import { S, W, H, TOP, BOT, VY } from './state';
 import { img } from './assets';
 import { screenArt, drawWorld, drawn } from './render';
 import { drawHud } from './hud';
-import { drawEnd } from './menus';
 import { drawSkirmish } from './skirmish';
 import { setView, tickView, toCanvas } from './view';
-import { text, BONE, GOLD, INK, DIM } from './text';
+import { text, BONE, GOLD, INK } from './text';
+import { useOfflineAudio, renderOfflineAudio, musicTick, sfxDrum, sfxBoom, sfxHorn, sfxOrder } from './audio';
 
-const FPS = 60;
-let T = 0, ticks = 0, K = 0, endT = -1, started = false;
+const FPS = 60, AUDIO_S = 80;
+let T = 0, ticks = 0, K = 0, endT = -1, started = false, END = 75;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (v: number) => { v = clamp(v); return v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
-const easeIn = (v: number) => clamp(v) ** 3, easeOut = (v: number) => 1 - (1 - clamp(v)) ** 3;
+const easeOut = (v: number) => 1 - (1 - clamp(v)) ** 3;
 const seg = (a: number, b: number) => clamp((T - a) / (b - a));
 
 // ---------- server round trips ----------
@@ -26,7 +26,7 @@ S.net.on(m => { if (m.t === 'tack' && waiting) { const w = waiting; waiting = nu
 const ask = (m: any) => new Promise<any>(res => { waiting = res; S.net.send(m); });
 async function stage(k: string, preroll = 0) {
   const r = await ask({ t: 'tscene', k });
-  if (preroll) { await ask({ t: 'tstep', n: preroll }); ticks += 0; }
+  if (preroll) await ask({ t: 'tstep', n: preroll });
   return r.info ?? {};
 }
 
@@ -36,7 +36,7 @@ let path: { x0: number; y0: number; x1: number; y1: number; t0: number; t1: numb
 const moveTo = (x: number, y: number, dur: number) => { path = { x0: cur.x, y0: cur.y, x1: x, y1: y, t0: T, t1: T + dur }; };
 function tickCursor() {
   if (path) { const k = ease((T - path.t0) / (path.t1 - path.t0)); cur.x = path.x0 + (path.x1 - path.x0) * k; cur.y = path.y0 + (path.y1 - path.y0) * k; if (k >= 1) path = null; }
-  S.mouse.x = cur.x; S.mouse.y = cur.y;
+  if (cur.on) { S.mouse.x = cur.x; S.mouse.y = cur.y; } else { S.mouse.x = -99; S.mouse.y = -99; }
 }
 const click = (c = GOLD) => cur.fx.push({ x: cur.x, y: cur.y, t: T, c });
 const ARROW = ['X.........', 'XX........', 'XOX.......', 'XOOX......', 'XOOOX.....', 'XOOOOX....', 'XOOOOOX...', 'XOOOOOOX..', 'XOOOOXXXX.', 'XOOXOX....', 'XOX.XOX...', 'XX..XOX...', 'X....XOX..', '.....XX...'];
@@ -47,38 +47,42 @@ function drawCursor(ctx: CanvasRenderingContext2D) {
   ARROW.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; ctx.fillStyle = ch === 'X' ? INK : BONE; ctx.fillRect(x0 + x, y0 + y, 1, 1); }));
 }
 
-// ---------- shots ----------
+// ---------- the cut ----------
 type Cue = { t: number; fn: () => void | Promise<void>; done?: boolean };
 const own = () => S.net.view(0.1).squads.filter(s => s.owner === S.you);
 const bust = (i: number) => ({ x: 92 + i * 44 + 24, y: H - BOT + 22 });
-let hudK = 0, flash = 0, flashT = -9, swipeT = -9, zoomT = -9, strikes = 0;
+const nowS = () => (performance.now() - S.t0) / 1000;
+// wipe out at a, caption until b, wipe in at b
+const CUTS = [{ a: 8.2, text: 'SEIZE THE MINES' }, { a: 19.4, text: 'HUNT THE WARLORD' }, { a: 30.0, text: 'OUTLAST THE BLIGHT' }];
+const WIPE = 0.7, HOLD = 1.5;
+let strikePlan: string[] = [], burnT = -1;
 const cues: Cue[] = [
-  { t: 0, fn: async () => { const i = await stage('battle'); K = i.camera; setView(3, { camera: K }); S.zoomAnim = null; } },
-  { t: 11.4, fn: async () => { await stage('base'); (S as any).zoomDur = 1.7; setView(1, { camera: K }); } },
-  { t: 14.0, fn: () => { cur.on = true; cur.x = W / 2 + 60; cur.y = VY + 250; moveTo(bust(2).x, bust(2).y, 0.55); } },
-  { t: 14.7, fn: () => { click(); (S as any).muster(2); moveTo(bust(0).x, bust(0).y, 0.4); } },
-  { t: 15.3, fn: () => { click(); (S as any).muster(0); moveTo(bust(1).x, bust(1).y, 0.35); } },
-  { t: 15.85, fn: () => { click(); (S as any).muster(1); moveTo(W / 2, VY + 200, 0.5); } },
-  { t: 17.0, fn: () => { const b = boxOf(); moveTo(b.x0, b.y0, 0.4); } },
-  { t: 17.45, fn: () => { S.mouse.drag = { x: cur.x, y: cur.y }; const b = boxOf(); moveTo(b.x1, b.y1, 0.6); } },
-  { t: 18.1, fn: () => { S.mouse.drag = null; S.sel.clear(); for (const d of drawn) if (d.owner === S.you) S.sel.add(d.id); } },
-  { t: 18.3, fn: () => { const c = camp(); if (c) { const p = toCanvas(c.x, c.y); moveTo(p.x, p.y - 4, 0.45); } } },
-  { t: 18.85, fn: () => { const c = camp(); click('#ec6960'); if (c) { S.net.cmd({ k: 'order', ids: [...S.sel], target: c.id }); S.pops.push({ x: c.x, y: c.y, text: 'ATTACK!', color: '#ec6960', t: (performance.now() - S.t0) / 1000 }); } } },
-  { t: 20.3, fn: async () => { cur.on = false; S.sel.clear(); const i = await stage('mine', 50); setView(1, { camera: i.camera }); S.zoomAnim = null; for (const id of i.ids ?? []) S.sel.add(id); } },
-  { t: 27.3, fn: async () => { S.sel.clear(); const i = await stage('warlord', 50); setView(1, { camera: i.camera }); S.zoomAnim = null; } },
-  { t: 33.3, fn: async () => { const i = await stage('blight', 20); setView(1, { camera: i.camera }); S.zoomAnim = null; } },
-  { t: 40.5, fn: async () => { await stage('final'); } },
+  { t: 0, fn: async () => { const i = await stage('base'); K = i.camera; setView(1, { camera: K }); S.zoomAnim = null; } },
+  { t: 1.6, fn: () => { cur.on = true; cur.x = W / 2 + 80; cur.y = VY + 250; moveTo(bust(2).x, bust(2).y, 0.6); } },
+  { t: 2.3, fn: () => { click(); (S as any).muster(2); moveTo(bust(0).x, bust(0).y, 0.45); } },
+  { t: 2.9, fn: () => { click(); (S as any).muster(0); moveTo(bust(1).x, bust(1).y, 0.4); } },
+  { t: 3.45, fn: () => { click(); (S as any).muster(1); moveTo(W / 2, VY + 200, 0.6); } },
+  { t: 4.5, fn: () => { const b = boxOf(); moveTo(b.x0, b.y0, 0.45); } },
+  { t: 5.0, fn: () => { S.mouse.drag = { x: cur.x, y: cur.y }; const b = boxOf(); moveTo(b.x1, b.y1, 0.65); } },
+  { t: 5.7, fn: () => { S.mouse.drag = null; S.sel.clear(); for (const d of drawn) if (d.owner === S.you) S.sel.add(d.id); } },
+  { t: 5.95, fn: () => { const c = camp(); if (c) { const p = toCanvas(c.x, c.y); moveTo(p.x, p.y - 4, 0.5); } } },
+  { t: 6.55, fn: () => { const c = camp(); click('#ec6960'); if (c) { S.net.cmd({ k: 'order', ids: [...S.sel], target: c.id }); sfxOrder(); S.pops.push({ x: c.x, y: c.y, text: 'ATTACK!', color: '#ec6960', t: nowS() }); } } },
+  { t: CUTS[0].a + WIPE, fn: async () => { cur.on = false; S.sel.clear(); const i = await stage('mine', 20); setView(1, { camera: i.camera }); S.zoomAnim = null; for (const id of i.ids ?? []) S.sel.add(id); strikePlan = ['perfect', 'good']; } },
+  { t: CUTS[1].a + WIPE, fn: async () => { S.sel.clear(); const i = await stage('warlord', 50); setView(1, { camera: i.camera }); S.zoomAnim = null; for (const id of i.ids ?? []) S.sel.add(id); strikePlan = ['miss', 'perfect', 'good', 'perfect']; } },
+  { t: CUTS[2].a + WIPE, fn: async () => { S.sel.clear(); const i = await stage('blight', 20); setView(1, { camera: i.camera }); S.zoomAnim = null; strikePlan = ['good', 'perfect', 'miss', 'perfect']; } },
+  { t: CUTS[2].a + WIPE + HOLD + WIPE + 4.2, fn: async () => { burnT = T; await stage('burn'); sfxBoom(0); } },
 ];
 function boxOf() {
   const pts = own().map(s => toCanvas(s.x, s.y));
   if (!pts.length) return { x0: W / 2 - 60, y0: VY + 120, x1: W / 2 + 60, y1: VY + 220 };
   return { x0: Math.min(...pts.map(p => p.x)) - 26, y0: Math.min(...pts.map(p => p.y)) - 26, x1: Math.max(...pts.map(p => p.x)) + 26, y1: Math.max(...pts.map(p => p.y)) + 18 };
 }
-const camp = () => S.net.view(0.1).squads.filter(s => s.bandit).map(s => ({ ...s, d: Math.hypot(s.x - (origin(K).x + SW / 2), s.y - (origin(K).y + SH / 2)) })).filter(s => Math.floor(s.y / SH) * 8 + Math.floor(s.x / SW) === K).sort((a, b) => a.d - b.d)[0];
+const camp = () => S.net.view(0.1).squads.filter(s => s.bandit).map(s => ({ ...s, d: Math.hypot(s.x - (origin(K).x + SW / 2), s.y - (origin(K).y + SH / 2)) })).filter(s => Math.floor(s.y / SH) * N + Math.floor(s.x / SW) === K).sort((a, b) => a.d - b.d)[0];
 
 // ---------- recorder entry points ----------
 (window as any).__trailerStart = async () => {
-  (S as any).trailer = true; S.opts.colours = 'relative'; S.opts.prompts = false;
+  (S as any).trailer = true; S.opts.colours = 'relative'; S.opts.prompts = false; S.opts.cadence = 'full';
+  useOfflineAudio(AUDIO_S, () => T);
   const startP = new Promise<void>(res => S.net.on(m => { if (m.t === 'start') res(); }));
   S.net.send({ t: 'trailer', name: 'THE PALE MARGRAVE' }); await startP;
   await ask({ t: 'tstep', n: 6 }); started = true;
@@ -86,42 +90,66 @@ const camp = () => S.net.view(0.1).squads.filter(s => s.bandit).map(s => ({ ...s
 (window as any).__trailerFrame = async () => {
   T += 1 / FPS;
   for (const c of cues) if (!c.done && T >= c.t) { c.done = true; await c.fn(); }
-  // keep the room's clock in step with the film (it stops once the march ends)
   const want = Math.floor(T * MATCH.tick) - ticks;
   if (want > 0) { ticks += want; if (S.meta?.phase !== 'ended') await ask({ t: 'tstep', n: want }); }
   (window as any).__vframe(1000 / FPS);
   return { png: (window as any).__buf.toDataURL('image/png'), done: T >= END };
 };
-let END = 70;
+// the soundtrack, as 16-bit stereo WAV (base64), trimmed to the film
+(window as any).__trailerAudio = async () => {
+  const b = await renderOfflineAudio(); if (!b) return '';
+  const n = Math.min(b.length, Math.ceil(END * b.sampleRate)), ch = [b.getChannelData(0), b.getChannelData(1)];
+  const buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf), w = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) v.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, ch[c][i] * 0.9)) * 32767, true);
+  let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
 
 // ---------- drawing ----------
 const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tctx = tmp.getContext('2d')!;
 const hudCv = document.createElement('canvas'); hudCv.width = W; hudCv.height = H; const hctx = hudCv.getContext('2d')!;
-function stars(ctx: CanvasRenderingContext2D, a: number) {
-  if (a <= 0) return; ctx.globalAlpha = a;
-  for (let i = 0; i < 90; i++) { const h = (n: number) => ((Math.imul(i * 7919 + n, 2654435761) >>> 0) % 10007) / 10007; const tw = (Math.sin(T * 3 + i) + 1) / 2;
-    ctx.fillStyle = h(3) < 0.15 ? GOLD : BONE; ctx.globalAlpha = a * (0.35 + tw * 0.65); ctx.fillRect(Math.floor(h(1) * W), Math.floor(VY + h(2) * SH), 1, 1); }
-  ctx.globalAlpha = 1;
+const black = (ctx: CanvasRenderingContext2D, a: number) => { if (a <= 0) return; ctx.fillStyle = `rgba(0,0,0,${clamp(a)})`; ctx.fillRect(0, 0, W, H); };
+const white = (ctx: CanvasRenderingContext2D, a: number) => { if (a <= 0) return; ctx.fillStyle = `rgba(255,246,222,${clamp(a)})`; ctx.fillRect(0, 0, W, H); };
+// ordered-dither wipe: a soft, stippled edge sweeps left to right (cover) or uncovers the same way
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function dither(ctx: CanvasRenderingContext2D, p: number, cover: boolean) {
+  if (cover ? p <= 0 : p >= 1) return;
+  if (cover ? p >= 1 : p <= 0) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); return; }
+  ctx.fillStyle = '#000'; const band = 0.35, q = p * (1 + band);
+  for (let cy = 0; cy < H / 2; cy++) for (let cx = 0; cx < W / 2; cx++) {
+    const v = (cx / (W / 2)) * (1 - 0.05) + ((cy * 7) % 5) * 0.01 + (BAYER[(cy & 3) * 4 + (cx & 3)] / 16) * band;
+    if (cover ? v < q : v >= q) ctx.fillRect(cx * 2, cy * 2, 2, 2);
+  }
 }
-function logo(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, a = 1, gleam = -1) {
-  const L = img.logo, w = Math.max(1, Math.round(L.width * s)), h = Math.max(1, Math.round(L.height * s));
-  tctx.clearRect(0, 0, W, H); tctx.imageSmoothingEnabled = false; tctx.drawImage(L, 0, 0, L.width, L.height, 0, 0, w, h);
+function logo(ctx: CanvasRenderingContext2D, cx: number, cy: number, a = 1, gleam = -1) {
+  const L = img.logo, w = L.width, h = L.height;
+  tctx.clearRect(0, 0, W, H); tctx.drawImage(L, 0, 0);
   if (gleam >= 0) { tctx.globalCompositeOperation = 'source-atop'; tctx.fillStyle = 'rgba(255,244,210,.55)'; const gx = -40 + gleam * (w + 80); tctx.beginPath(); tctx.moveTo(gx, 0); tctx.lineTo(gx + 14, 0); tctx.lineTo(gx + 14 - h * 0.5, h); tctx.lineTo(gx - h * 0.5, h); tctx.fill(); tctx.globalCompositeOperation = 'source-over'; }
   ctx.globalAlpha = a; ctx.drawImage(tmp, 0, 0, w, h, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h); ctx.globalAlpha = 1;
 }
-const black = (ctx: CanvasRenderingContext2D, a: number) => { if (a <= 0) return; ctx.fillStyle = `rgba(0,0,0,${clamp(a)})`; ctx.fillRect(0, 0, W, H); };
-const white = (ctx: CanvasRenderingContext2D, a: number) => { if (a <= 0) return; ctx.fillStyle = `rgba(255,246,222,${clamp(a)})`; ctx.fillRect(0, 0, W, H); };
 function menuBack(ctx: CanvasRenderingContext2D) {
-  ctx.drawImage(screenArt(27), 0, VY); ctx.fillStyle = 'rgba(14,11,9,.74)'; ctx.fillRect(0, 0, W, H);
+  const burnt = S.meta?.burnt; if (S.meta) S.meta.burnt = []; ctx.drawImage(screenArt(MAPKEEP()), 0, VY); if (S.meta) S.meta.burnt = burnt; ctx.fillStyle = 'rgba(14,11,9,.74)'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, H - BOT, W, BOT); drawSkirmish(ctx);
 }
-function game(ctx: CanvasRenderingContext2D, dt: number) {
+const MAPKEEP = () => K;
+function strikeTick() {
+  if (!strikePlan.length || !(S as any).ownFightHere) return;
+  const C = MATCH.strikeCycle, st = S.net.serverNow(), ph = ((st % C) + C) % C, err = Math.min(ph, C - ph), want = strikePlan[0];
+  const hit = want === 'perfect' ? err < 0.03 : want === 'good' ? err > 0.11 && err < 0.15 && ph > C / 2 : err > 0.3 && err < 0.36 && ph > C / 2;
+  if (hit && S.strike.cycle !== Math.round(st / C)) { (S as any).strikeHit(); strikePlan.shift(); }
+}
+function game(ctx: CanvasRenderingContext2D, dt: number, hudK: number, shake: number) {
   if (!S.meta) return;
   if (S.flick.t < 1) S.flick.t = Math.min(1, S.flick.t + dt / 0.15);
   tickView(dt);
   const view = S.net.view(0.1);
   { const o = origin(S.camera); (S as any).ownFightHere = view.squads.some(s => s.owner === S.you && s.fighting && s.x >= o.x && s.x < o.x + SW && s.y >= o.y && s.y < o.y + SH); }
-  drawWorld(ctx, view.squads, view.time);
+  const any = view.squads.some(s => s.fighting && Math.floor(s.y / SH) * N + Math.floor(s.x / SW) === S.camera);
+  musicTick(S.net.serverNow(), any ? 0.85 : 0.45);
+  const sx = shake ? Math.round((Math.random() - .5) * 2 * shake) : 0, sy = shake ? Math.round((Math.random() - .5) * 2 * shake) : 0;
+  ctx.save(); ctx.translate(sx, sy); drawWorld(ctx, view.squads, view.time); ctx.restore();
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, TOP); ctx.fillRect(0, H - BOT, W, BOT);
   if (hudK > 0) {
     hctx.clearRect(0, 0, W, H); drawHud(hctx, view.squads);
@@ -129,75 +157,59 @@ function game(ctx: CanvasRenderingContext2D, dt: number) {
     ctx.drawImage(hudCv, 0, 0, W, TOP, 0, Math.round(-(1 - k) * TOP), W, TOP);
     ctx.drawImage(hudCv, 0, H - BOT, W, BOT, 0, H - BOT + Math.round((1 - k) * BOT), W, BOT);
   }
-  // strike on the beat when our troops are in the thick of it
-  if (T > 21 && T < 33 && strikes < 4) {
-    const C = MATCH.strikeCycle, st = S.net.serverNow(), ph = ((st % C) + C) % C;
-    if ((ph < 0.03 || ph > C - 0.02) && (S as any).ownFightHere) { (S as any).strikeHit(); strikes++; }
-  }
+  strikeTick();
 }
-function swipe(ctx: CanvasRenderingContext2D, t0: number) {
-  // a black blade sweeps across, then pulls away
-  const a = (T - t0) / 0.6; if (a < 0 || a > 1) return;
-  const x0 = a < 0.5 ? -W * 0.2 : (ease((a - 0.5) * 2)) * W * 1.25 - W * 0.05, x1 = a < 0.5 ? ease(a * 2) * W * 1.25 : W * 1.3;
-  ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, 0); ctx.lineTo(x1 - 60, H); ctx.lineTo(x0 - 60, H); ctx.fill();
-  ctx.fillStyle = GOLD; ctx.fillRect(Math.round(x1 - 1), 0, 1, 1); ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1 + 2, 0); ctx.lineTo(x1 - 58, H); ctx.lineTo(x1 - 60, H); ctx.fill();
-}
-function punch(ctx: CanvasRenderingContext2D, cx: number, cy: number, z: number, ty: number, shake: number) {
+// slow push toward the clock: frame scaled about a point that drifts from centre toward the timer
+function push(ctx: CanvasRenderingContext2D, z: number, f: number, shake: number) {
   tctx.clearRect(0, 0, W, H); tctx.drawImage(ctx.canvas, 0, 0);
+  const px = W / 2, py = H / 2 + (8 - H / 2) * f, sx = shake ? (Math.random() - .5) * 2 * shake : 0, sy = shake ? (Math.random() - .5) * 2 * shake : 0;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  const sx = Math.round((Math.random() - .5) * 2 * shake), sy = Math.round((Math.random() - .5) * 2 * shake);
-  ctx.save(); ctx.translate(Math.round(W / 2 + sx), Math.round(ty + sy)); ctx.scale(z, z); ctx.translate(-cx, -cy); ctx.drawImage(tmp, 0, 0); ctx.restore();
-  // only the console bar comes along; the world below sinks into black
-  const bot = Math.round(ty + sy + (TOP - cy) * z); ctx.fillStyle = `rgba(0,0,0,${clamp((z - 1) / 1.5)})`; ctx.fillRect(0, bot, W, H - bot); ctx.fillRect(0, 0, W, Math.max(0, Math.round(ty + sy - cy * z)));
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(px + sx), Math.round(py + sy)); ctx.scale(z, z); ctx.translate(-px, -py); ctx.drawImage(tmp, 0, 0); ctx.restore();
 }
+const sounded = new Set<string>();
+const once = (k: string, fn: () => void) => { if (!sounded.has(k)) { sounded.add(k); fn(); } };
 
 export function trailerDraw(ctx: CanvasRenderingContext2D, dt: number) {
   if (!started) return;
   tickCursor();
-  if (T < 6.2) {
-    // ---- intro: menu painting, logo slams in, gleams, then recedes into the dark
+  if (endT < 0 && (S.meta?.phase === 'ended' || (burnT >= 0 && (S.meta?.len ?? 600) - S.net.serverNow() < 0.45))) { endT = T; END = T + 6.2; }
+  if (endT >= 0 && T > endT + WIPE) {
+    // ---- the end card: the logo, and the invitation
+    once('logo', () => { sfxBoom(0); sfxDrum(3); });
     menuBack(ctx);
-    black(ctx, 1 - seg(0, 0.8) + seg(3.6, 5.2));
-    stars(ctx, seg(4.0, 5.4) * (1 - seg(5.6, 6.2)));
-    const fall = seg(0.8, 1.35), recede = easeIn(seg(3.6, 5.9));
-    if (T >= 0.8) {
-      const s = (T < 1.35 ? 1 + (1 - fall * fall) * 2.2 : 1) * (1 - recede * 0.985), shake = T > 1.35 && T < 1.7 ? Math.round((Math.random() - .5) * 6 * (1 - seg(1.35, 1.7))) : 0;
-      logo(ctx, W / 2 + shake, H / 2 - 10 - recede * 30 + shake, s, T < 1.35 ? fall : 1 - seg(5.5, 5.9), T > 2.2 && T < 3.1 ? seg(2.2, 3.1) : -1);
-    }
-    white(ctx, 0.7 * (1 - seg(1.35, 1.6)) * (T >= 1.35 ? 1 : 0));
-    if (T > 5.6) { game(ctx, dt); black(ctx, 1 - seg(5.6, 6.8)); }
+    logo(ctx, W / 2, H / 2 - 34, seg(endT + WIPE, endT + WIPE + 0.6), T > endT + 1.6 && T < endT + 2.5 ? seg(endT + 1.6, endT + 2.5) : -1);
+    const a = seg(endT + 1.9, endT + 2.5);
+    if (a > 0) { ctx.globalAlpha = a; text(ctx, 'PLAY NOW', W / 2, H / 2 + 26 + Math.round((1 - easeOut(a)) * 6), { align: 'center', color: GOLD, outline: INK, scale: 2 }); ctx.globalAlpha = 1; }
+    dither(ctx, seg(endT + WIPE, endT + WIPE * 2), false);
+    black(ctx, seg(END - 1, END));
     return;
   }
-  if (endT < 0 && S.meta?.phase === 'ended') { endT = T; END = T + 10.6; }
-  // ---- the game
-  if (T >= 12.6 && T < 14) hudK = seg(12.6, 13.6);
-  if (T >= 14) hudK = 1;
-  game(ctx, dt);
-  if (T < 6.8) black(ctx, 1 - seg(5.6, 6.8));
-  // timer punch-in: from the Blight shot into the clock, shaking harder each second
-  if (T >= 40.5 && endT < 0) {
-    const z = 1 + ease(seg(40.5, 41.3)) * 4, left = (S.meta?.len ?? 900) - (S.meta?.time ?? 0);
-    punch(ctx, W / 2, 8, z, 8 + ease(seg(40.5, 41.3)) * (H / 2 - 8), Math.max(0, 7 - left) * 0.9 * seg(40.5, 41.3));
+  // ---- the game, one screen at a time
+  const hudK = seg(0.3, 1.3);
+  let shake = 0;
+  if (burnT < 0) { const t0 = cues[cues.length - 1].t; if (T > t0 - 2.5) shake = (T - (t0 - 2.5)) / 2.5 * 2.5; }
+  else if (T - burnT < 0.8) shake = 4 * (1 - (T - burnT) / 0.8);
+  game(ctx, dt, hudK, shake);
+  if (T < 0.8) black(ctx, 1 - seg(0, 0.8));
+  // the slow push toward the clock through the last seconds
+  const pushA = burnT >= 0 ? burnT + 0.6 : 1e9;
+  if (T > pushA) {
+    const left = (S.meta?.len ?? 600) - (S.meta?.time ?? 0), f = ease(clamp((T - pushA) / 8));
+    push(ctx, 1 + f * 0.3, f, Math.max(0, 5 - left) * 0.35);
   }
-  if (endT >= 0) {
-    // the crowning
-    if (T - endT < 0.15) { white(ctx, 1); return; }
-    drawEnd(ctx); white(ctx, 1 - seg(endT + 0.15, endT + 0.9));
-    if (T > endT + 5) { swipe(ctx, endT + 5); }
-    if (T > endT + 5.3) {
-      // ---- outro: the logo again, and the invitation
-      menuBack(ctx);
-      logo(ctx, W / 2, H / 2 - 24, 1, seg(endT + 5.3, endT + 5.8), T > endT + 6.2 && T < endT + 7.1 ? seg(endT + 6.2, endT + 7.1) : -1);
-      const a = seg(endT + 6.6, endT + 7.3);
-      if (a > 0) { ctx.globalAlpha = a; text(ctx, 'READY TO PLAY', W / 2, H / 2 + 22 + Math.round((1 - easeOut(a)) * 6), { align: 'center', color: BONE, outline: INK, scale: 2 }); ctx.globalAlpha = 1; }
-      swipe(ctx, endT + 5);
-      black(ctx, seg(END - 1, END));
-    }
-    return;
-  }
-  // cuts
-  for (const c of [20.0, 27.0, 33.0]) swipe(ctx, c);
-  if (T >= 40.35 && T < 40.65) white(ctx, 1 - Math.abs(T - 40.5) / 0.15);
   drawCursor(ctx);
-  void DIM; void MAP;
+  // captions between scenes
+  for (const c of CUTS) {
+    if (T < c.a || T > c.a + WIPE * 2 + HOLD) continue;
+    once('w' + c.a, () => { sfxDrum(0); });
+    if (T < c.a + WIPE) dither(ctx, seg(c.a, c.a + WIPE), true);
+    else if (T < c.a + WIPE + HOLD) {
+      black(ctx, 1);
+      const k = T - c.a - WIPE, a = Math.min(clamp(k / 0.3), clamp((HOLD - k) / 0.3));
+      if (k > 0.05) once('c' + c.a, () => sfxDrum(3));
+      ctx.globalAlpha = a; text(ctx, c.text, W / 2, H / 2 - 8 + Math.round((1 - easeOut(clamp(k / 0.4))) * 4), { align: 'center', color: BONE, outline: INK, scale: 2 }); ctx.globalAlpha = 1;
+    } else dither(ctx, seg(c.a + WIPE + HOLD, c.a + WIPE * 2 + HOLD), false);
+  }
+  if (endT >= 0) { once('endw', () => sfxHorn(0)); dither(ctx, seg(endT, endT + WIPE), true); }
+  void white;
 }

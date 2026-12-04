@@ -93,7 +93,7 @@ function remember(seat: Seat, g: Game, p: Player, vis: Set<number>) {
 }
 function vision(g: Game, p: Player) {
   const v = new Set<number>();
-  if (g.phase === 'ended') { for (let i = 0; i < 64; i++) v.add(i); return v; }
+  if (g.phase === 'ended') { for (const s of MAP) v.add(s.i); return v; }
   v.add(p.keep.screen);
   for (const s of MAP) if (s.outskirtOf === p.slot) v.add(s.i);
   for (const q of g.squads.values()) if (q.owner === p.id) v.add(screenAt(q.x, q.y));
@@ -199,7 +199,7 @@ Bun.serve<Conn>({
         case 'trailer': if (TRAILER) {
           const r = new Room(code4(), false); rooms.set(r.code, r); r.trailer = true; r.botLevel = 3; join(ws, r, m.name);
           let k = 1; while (r.seats.length < 12) r.seats.push({ name: BOT_NAMES[k++ % BOT_NAMES.length], bot: true, token: '', ws: null, pid: -1, lastSeen: 0 });
-          r.lengthMin = 15; r.start(); const g = r.game!;
+          r.lengthMin = 10; r.start(); const g = r.game!;
           g.command(0, { k: 'doctrine', id: 'chivalric' }); g.t = -0.01; r.step(); g.t = 0;
         } break;
         case 'tstep': if (room?.trailer && room.game) { for (let i = 0; i < Math.min(400, m.n | 0); i++) if (room.game.phase !== 'ended') room.step(); if (room.game.phase === 'ended') room.sendMeta(true); ws.send(JSON.stringify({ t: 'tack' })); } break;
@@ -251,49 +251,36 @@ function stage(g: Game, k: string) {
   const me = g.players[0], bots = g.players.slice(1);
   const at = (sc: number, x: number, y: number) => { const o = origin(sc); return nearestWalkable(o.x + x, o.y + y); };
   const put = (pid: number, card: string, sc: number, x: number, y: number, tx: number, ty: number) => {
-    const p = at(sc, x, y), s = g.spawn(pid, card, p.x, p.y); const t = at(sc, tx, ty); g.setBanner(s, t.x, t.y); return s.id;
+    const p = at(sc, x, y), s = g.spawn(pid, card, p.x, p.y); const t = at(sc, tx, ty); g.setBanner(s, t.x, t.y); return s;
   };
   const clear = (sc: number, keepBandits = false) => { for (const s of [...g.squads.values()]) if (screenAt(s.x, s.y) === sc && !(keepBandits && s.bandit)) g.squads.delete(s.id); };
-  const K = me.keep.screen, kc = K % 8, kr = Math.floor(K / 8);
-  if (k === 'battle') {
-    const c0 = Math.max(0, Math.min(5, kc - 1)), r0 = Math.max(0, Math.min(5, kr - 1));
-    const cards = ['levy', 'xbow', 'knight', 'halberd', 'greatsword', 'ogre', 'outrider', 'handgun', 'troll', 'flagellant', 'longbow', 'shieldwall'];
-    let j = 0;
-    for (let r = r0; r < r0 + 3; r++) for (let c = c0; c < c0 + 3; c++) {
-      const sc = r * 8 + c; if (sc === K || MAP[sc].kind === 'keep') continue;
-      clear(sc);
-      const a = bots[(j * 2) % bots.length].id, b = bots[(j * 2 + 1) % bots.length].id; j++;
-      for (let i = 0; i < 3; i++) {
-        put(a, cards[(j * 3 + i) % cards.length], sc, 110 + i * 14, 120 + i * 60, 330, 120 + i * 60);
-        put(b, cards[(j * 5 + i + 4) % cards.length], sc, 530 - i * 14, 130 + i * 55, 310, 130 + i * 55);
-      }
-    }
-    return { camera: K };
-  }
+  const K = me.keep.screen, near = (a: { r: number; c: number }, b: { r: number; c: number }) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
   if (k === 'base') {
     me.gold = 400;
     clear(K, true); if (!g.on(K).some(s => s.bandit === 'camp')) g.spawnBandit(MAP[K], 'camp');
     return { camera: K };
   }
   if (k === 'mine') {
-    const M = MAP.filter(s => s.kind === 'mine').sort((a, b) => Math.abs(a.c - kc) + Math.abs(a.r - kr) - Math.abs(b.c - kc) - Math.abs(b.r - kr))[0].i;
-    clear(M); g.spawnBandit(MAP[M], 'guard'); g.spawnBandit(MAP[M], 'hold');
-    const f = MAP[M].feature, A = bots[2].id, B = bots[5].id, ids: number[] = [];
-    ids.push(put(me.id, 'knight', M, 60, 130, f.x - 30, f.y + 40), put(me.id, 'xbow', M, 50, 230, f.x - 90, f.y + 60), put(me.id, 'levy', M, 90, 300, f.x - 40, f.y + 80));
-    put(A, 'halberd', M, 590, 140, f.x + 30, f.y + 40); put(A, 'handgun', M, 600, 260, f.x + 80, f.y + 60);
-    put(B, 'ogre', M, 330, 330, f.x, f.y + 70); put(B, 'flagellant', M, 420, 320, f.x + 20, f.y + 80);
+    // the Baron's mine, lightly held; our host arrives to take it
+    const baron = g.players.find(p => p.name === 'THE BARON') ?? bots[2];
+    const sc = MAP.filter(s => s.kind === 'mine' && s.outskirtOf !== me.slot).sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[0], M = sc.i;
+    clear(M); const mine = g.mines.find(m => m.screen === M)!; mine.owner = baron.id; mine.cap = 0; mine.capBy = -1;
+    const f = sc.feature, ids: number[] = [];
+    const l = put(baron.id, 'levy', M, f.x, f.y + 60, f.x, f.y + 60); l.count = 5; l.hp = 5 * 19.3;
+    const x = put(baron.id, 'xbow', M, f.x + 60, f.y + 40, f.x + 60, f.y + 40); x.count = 4; x.hp = 4 * 10;
+    for (const [card, dx, dy] of [['knight', -230, 10], ['greatsword', -250, 90], ['halberd', -200, 150]] as const) ids.push(put(me.id, card, M, f.x + dx, f.y + dy, f.x - 10 + dx / 6, f.y + 50 + dy / 3).id);
     return { camera: M, ids };
   }
   if (k === 'warlord') {
-    const Hd = MAP.filter(s => s.kind === 'hold').sort((a, b) => Math.abs(a.c - 3.5) + Math.abs(a.r - 3.5) - Math.abs(b.c - 3.5) - Math.abs(b.r - 3.5))[0].i;
+    const Hd = MAP.filter(s => s.kind === 'shrine').sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[1].i;
     clear(Hd); const w = g.spawnBandit(MAP[Hd], 'warlord'); w.born = g.t - 200; const wx = w.x - origin(Hd).x, wy = w.y - origin(Hd).y;
     const C = bots[7].id, ids: number[] = [];
-    ids.push(put(me.id, 'knight', Hd, 50, wy - 40, wx - 20, wy - 10), put(me.id, 'outrider', Hd, 60, wy + 50, wx - 20, wy + 20), put(me.id, 'priest', Hd, 30, wy + 5, wx - 50, wy));
+    ids.push(put(me.id, 'knight', Hd, 50, wy - 40, wx - 20, wy - 10).id, put(me.id, 'outrider', Hd, 60, wy + 50, wx - 20, wy + 20).id, put(me.id, 'priest', Hd, 30, wy + 5, wx - 50, wy).id);
     put(C, 'troll', Hd, 600, wy - 30, wx + 20, wy - 10); put(C, 'greatsword', Hd, 600, wy + 50, wx + 20, wy + 20);
     return { camera: Hd, ids };
   }
   if (k === 'blight') {
-    g.t = g.lengthS - 65; g.blight(0); g.blight(1);
+    g.t = g.lengthS - 14; g.blight(0);
     for (const [i, p] of g.players.entries()) p.glory = 300 + ((i * 7919) % 11) * 70;
     me.glory = 1420; bots[3].glory = 1180; bots[6].glory = 1105;
     const Cr = MAP.filter(s => s.kind === 'crown')[0].i; clear(Cr);
@@ -302,7 +289,7 @@ function stage(g: Game, k: string) {
     sides.forEach(([pid, x, y], i) => { put(pid, cards[i][0], Cr, x, y, 320, 200); put(pid, cards[i][1], Cr, x + (x < 320 ? 40 : -40), y + 30, 320, 210); });
     return { camera: Cr };
   }
-  if (k === 'final') { g.t = g.lengthS - 6; return {}; }
+  if (k === 'burn') { for (const s of MAP) if (s.ring <= 1) g.burnt.add(s.i); g.log('blight', 'ONLY THE CROWN REMAINS'); return {}; }
   return {};
 }
 console.log(`warhost on :${PORT}`);

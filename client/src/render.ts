@@ -1,6 +1,6 @@
 // World rendering for the current screen: painting, keeps, objectives, squads, fx and in-world UI.
 import { CARDS, CARD, TEAM, MATCH } from '../../shared/defs';
-import { MAP, origin, SW, SH, type Side } from '../../shared/map';
+import { MAP, N, origin, SW, SH, type Side } from '../../shared/map';
 import { drawFog, memoryOf } from './fog';
 import { toCanvas, cellRect, viewRect, animating } from './view';
 import type { SquadView } from '../../shared/protocol';
@@ -56,11 +56,11 @@ function small(src: HTMLCanvasElement, w: number, h: number, key: string) {
 function drawZoomed(ctx: CanvasRenderingContext2D, squads: SquadView[]) {
   const k = viewRect().w / SW;
   ctx.imageSmoothingEnabled = k > 1.05; ctx.imageSmoothingQuality = 'high';
-  for (let s = 0; s < 64; s++) {
+  for (let s = 0; s < MAP.length; s++) {
     const R = cellRect(s); if (!R) continue;
     ctx.save(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
     ctx.translate(R.x, R.y); ctx.scale(R.w / SW, R.h / SH); ctx.translate(0, -VY);
-    drawScreen(ctx, s, squads, false, Math.max(1.01, k));
+    ctx.imageSmoothingEnabled = k > 1.05; drawScreen(ctx, s, squads, false, Math.max(1.01, k));
     ctx.restore();
     ctx.fillStyle = 'rgba(14,11,9,.7)'; ctx.fillRect(R.x + R.w - 1, R.y, 1, R.h); ctx.fillRect(R.x, R.y + R.h - 1, R.w, 1);
     if (!animating() && S.zoom === 3 && S.mouse.x >= R.x && S.mouse.x < R.x + R.w && S.mouse.y >= R.y && S.mouse.y < R.y + R.h) text(ctx, MAP[s].name, R.x + 4, R.y + 4, { color: BONE, outline: INK });
@@ -87,9 +87,9 @@ export const seenMemory = new Map<number, { t: number; g: number[][] }>();
 function remember(squads: SquadView[]) {
   const mm = S.meta?.mm; if (!mm) return;
   const by = new Map<number, number[][]>();
-  for (const s of squads) { const sc = Math.floor(s.y / SH) * 8 + Math.floor(s.x / SW); if (s.owner === S.you) continue; let a = by.get(sc); if (!a) by.set(sc, a = []); if (a.length < 14) a.push([s.owner, s.card, s.count, Math.round(s.x), Math.round(s.y)]); }
+  for (const s of squads) { const sc = Math.floor(s.y / SH) * N + Math.floor(s.x / SW); if (s.owner === S.you) continue; let a = by.get(sc); if (!a) by.set(sc, a = []); if (a.length < 14) a.push([s.owner, s.card, s.count, Math.round(s.x), Math.round(s.y)]); }
   const t = S.meta.time;
-  for (let i = 0; i < 64; i++) if (mm[i * 2 + 1] & 8) seenMemory.set(i, { t, g: by.get(i) ?? [] });
+  for (let i = 0; i < MAP.length; i++) if (mm[i * 2 + 1] & 8) seenMemory.set(i, { t, g: by.get(i) ?? [] });
 }
 // zk > 1: drawn shrunk inside the zoomed-out view (no labels or hover, shrunk painting for speed)
 function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadView[], main: boolean, zk = 1) {
@@ -98,6 +98,8 @@ function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadVie
   const vis = visible(cam), art = vis ? screenArt(cam) : memoryOf(screenArt(cam));
   if (zk > 1) { const w = Math.ceil(SW / zk), h = Math.ceil(SH / zk); ctx.drawImage(small(art, w, h, (vis ? 'v' : 'f') + cam + (S.meta?.burnt?.includes(cam) ? 'b' : '')), 0, VY, SW, SH); }
   else ctx.drawImage(art, 0, VY);
+  // sprites are always sampled hard: smoothing a shrunk atlas bleeds pale edges (the 'white ring' on shrines)
+  ctx.imageSmoothingEnabled = false;
   const o = origin(cam), L = (x: number, y: number) => ({ x: x - o.x, y: y - o.y + VY });
   const sprites: { y: number; draw: () => void }[] = [];
   const t = now();

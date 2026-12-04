@@ -25,8 +25,10 @@ try {
     if (process.env.MAXF && n >= Number(process.env.MAXF)) break;
     if (r.done) break;
   }
+  const wav = await page.evaluate(() => (window as any).__trailerAudio());
+  if (wav) await Bun.write(`${out}/audio.wav`, Buffer.from(wav, 'base64'));
 } finally { await browser.close(); ff.stdin.end(); await ff.exited; server.kill(); }
-await Bun.$`ffmpeg -y -loglevel error -i ${raw} -vf scale=3200:2160:flags=neighbor,pad=3840:2160:320:0:black -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p -movflags +faststart ${out}/warhost-trailer-4k.mp4`;
-await Bun.$`ffmpeg -y -loglevel error -i ${out}/warhost-trailer-4k.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -movflags +faststart ${out}/warhost-trailer-1080p.mp4`;
-await Bun.$`rm ${raw}`;
+await Bun.$`ffmpeg -y -loglevel error -i ${raw} -i ${out}/audio.wav -vf scale=3200:2160:flags=neighbor,pad=3840:2160:320:0:black -c:v libx264 -crf 12 -preset slow -pix_fmt yuv420p -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart ${out}/warhost-trailer-4k.mp4`;
+await Bun.$`ffmpeg -y -loglevel error -i ${out}/warhost-trailer-4k.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -c:a copy -movflags +faststart ${out}/warhost-trailer-1080p.mp4`;
+await Bun.$`rm ${raw} ${out}/audio.wav`;
 console.log(`done: ${out}/warhost-trailer-4k.mp4, ${out}/warhost-trailer-1080p.mp4`);

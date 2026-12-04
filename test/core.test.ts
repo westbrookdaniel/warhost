@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import { encodeFrame, decodeFrame } from '../shared/protocol';
-import { MAP, screenPath } from '../shared/map';
+import { MAP, N, screenPath } from '../shared/map';
 import { Game } from '../shared/sim';
 import { botThink } from '../shared/bots';
 
@@ -15,11 +15,13 @@ test('frame codec round-trips squads and hits', () => {
   expect(f.hits).toEqual([{ x: 10, y: 20, kind: 3 }]);
 });
 
-test('every keep is at least 2 non-keep screens from every other keep', () => {
+test('6x6: twenty rim keeps; only corner keeps open onto other keeps; every keep reaches the Crown', () => {
   const keeps = MAP.filter(s => s.kind === 'keep');
   expect(keeps.length).toBe(20);
-  for (const a of keeps) for (const b of keeps) if (a !== b) expect(screenPath(a.i, b.i).length - 1).toBeGreaterThanOrEqual(3);
-  for (const s of MAP) expect(screenPath(MAP[2].i, s.i).length).toBeGreaterThan(0);
+  const corner = (s: typeof keeps[0]) => (s.r === 0 || s.r === N - 1) && (s.c === 0 || s.c === N - 1);
+  for (const a of keeps) for (const b of keeps) if (a !== b && !corner(a) && !corner(b)) expect(screenPath(a.i, b.i).length - 1).toBeGreaterThanOrEqual(2);
+  const crown = MAP.find(s => s.kind === 'crown')!;
+  for (const k of keeps) expect(screenPath(k.i, crown.i).length).toBeGreaterThan(0);
 });
 
 function run(seed: number) {

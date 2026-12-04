@@ -36,7 +36,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, squads: { id: number; own
   // glory gained flashes under the standing; hover the standing for the board, the ? for how glory is won
   if (me.glory > lastGlory + 0.5) { gain = t - gainT < 1.4 ? gain + (me.glory - lastGlory) : me.glory - lastGlory; gainT = t; lastGlory = me.glory; }
   else if (me.glory < lastGlory) lastGlory = me.glory;
-  if (t - gainT < 2 && gain >= 1) { const a = Math.min(1, (2 - (t - gainT)) / 0.5); ctx.globalAlpha = a; text(ctx, `+${Math.round(gain)} GLORY`, W - 6, 14, { align: 'right', color: t - gainT < 0.5 && Math.floor(t * 12) % 2 ? BONE : GOLD }); ctx.globalAlpha = 1; }
+  if (t - gainT < 2 && gain >= 1) { const a = Math.min(1, (2 - (t - gainT)) / 0.5), rise = 1 - Math.pow(1 - Math.min(1, (t - gainT) / 0.7), 3); ctx.globalAlpha = a; text(ctx, `+${Math.round(gain)} GLORY`, W - 6, TOP + 16 - Math.round(rise * 11), { align: 'right', color: t - gainT < 0.5 && Math.floor(t * 12) % 2 ? BONE : GOLD, outline: INK }); ctx.globalAlpha = 1; }
   const sw = textWidth(`#${me.rank}/${me.of}  ${Math.floor(me.glory)} GLORY`), qx = W - 6 - sw - 12;
   const hvBoard = region(W - 8 - sw, 1, sw + 4, 11, () => {}), hvQ = region(qx - 3, 1, 10, 11, () => {});
   text(ctx, '?', qx, 3, { color: hvQ ? GOLD : '#6e6050' });

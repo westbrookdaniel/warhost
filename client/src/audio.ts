@@ -92,26 +92,33 @@ function pad(freqs: number[], dur: number, peak: number, when: number) {
     o.connect(lp); lp.connect(g); g.connect(music); o.start(t); o.stop(t + dur + 0.05);
   }
 }
-export function trailerScore(level: number) {
+let sEnded = false;
+export function trailerScore(level: number, build = 0) {
   if (!ac) return;
   const tn = now(), beat = 0.5;
+  if (level < 0) { // the logo: one last swelling chord over a dying drone, then quiet
+    if (!sEnded) { sEnded = true; pad([...CH[0], 220], 4.5, 0.05, 0); tone(55, 30, 2.2, 'sine', 0.8, music); for (const d of sDrones) d.g.gain.setTargetAtTime(0, tn + 1.5, 0.8); }
+    return;
+  }
   if (!sDrones.length) for (const [f, v] of [[A, 0.05], [A * 1.5, 0.0]] as [number, number][]) {
     const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 260;
     g.gain.setValueAtTime(v, tn); o.connect(lp); lp.connect(g); g.connect(music); o.start(tn); sDrones.push({ o, g });
   }
-  sDrones[0].g.gain.setTargetAtTime(0.05 + level * 0.012, tn, 0.5);
+  sDrones[0].g.gain.setTargetAtTime((0.05 + level * 0.012) * (1 + build), tn, 0.5);
   sDrones[1].g.gain.setTargetAtTime(level >= 3 ? 0.03 : 0, tn, 0.8);
   if (!sNext) sNext = tn + 0.05;
   while (sNext < tn + 0.2) {
     const k = sBeat % 16, w = sNext - tn, bar = Math.floor(sBeat / 4);
     // the heartbeat kick: 1 at first, then 1 and 3, then every beat
-    if (k % 4 === 0 || (level >= 1 && k % 4 === 2) || level >= 4) tone(62, 34, 0.42, 'sine', 0.5 + level * 0.07, music, w);
+    if (k % 4 === 0 || (level >= 1 && k % 4 === 2) || level >= 4) tone(62, 34, 0.42, 'sine', (0.5 + level * 0.07) * (1 + build * 0.6), music, w);
+    // the build: a snare roll that tightens and a rising wash of noise
+    if (build > 0.15) { const sub = build < 0.4 ? 1 : build < 0.65 ? 2 : build < 0.85 ? 4 : 8; for (let j = 0; j < sub; j++) hiss(0.04, 2600, 1.4, 0.025 + build * 0.07, music, w + j * beat / sub); hiss(beat, 900 + build * 5200, 0.7, build * 0.05, music, w); }
     if (level >= 1 && k % 2 === 1) hiss(0.05, 6500, 2, 0.03 + level * 0.012, music, w);
     // war toms roll into each fourth bar
     if (level >= 2 && (k === 13 || k === 14 || k === 15)) { tone(150, 80, 0.22, 'sine', 0.22, music, w); if (level >= 3) tone(150, 80, 0.2, 'sine', 0.16, music, w + beat / 2); }
     if (level >= 3 && k % 4 === 3) hiss(0.08, 2200, 1.2, 0.07, music, w + beat / 2);
     // brass pads: Am, then the dread of Bb, every two bars
-    if (k % 8 === 0 && (level >= 2 || k === 0)) pad(CH[bar % 4 === 2 ? 1 : 0], beat * 8, 0.012 + level * 0.006, w);
+    if (k % 8 === 0 && (level >= 2 || k === 0)) pad(CH[bar % 4 === 2 ? 1 : 0], beat * 8, (0.012 + level * 0.006) * (1 + build * 1.6), w);
     if (level >= 4 && k % 2 === 0) tone(220, 220, 0.12, 'square', 0.025, music, w);
     sNext += beat; sBeat++;
   }

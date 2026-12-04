@@ -83,6 +83,7 @@ function drawZoomed(ctx: CanvasRenderingContext2D, squads: SquadView[]) {
   if (S.mouse.drag) { const d = S.mouse.drag, x0 = Math.min(d.x, S.mouse.x), y0 = Math.min(d.y, S.mouse.y), x1 = Math.max(d.x, S.mouse.x), y1 = Math.max(d.y, S.mouse.y); ticks(ctx, x0, y0, x1, y1, teamHex(S.you, 3)); }
 }
 // fog-of-war memory kept on the client: enemy armies last seen on each screen, so fog ghosts show the moment you look
+const capShown = new Map<number, number>();
 export const seenMemory = new Map<number, { t: number; g: number[][] }>();
 function remember(squads: SquadView[]) {
   const mm = S.meta?.mm; if (!mm) return;
@@ -141,6 +142,10 @@ function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadVie
       const deep = MAP[cam].kind === 'mine', pay = deep ? '1.2' : '0.7';
       const label = mine ? (mine[2] ? 'UNDER ATTACK' : mine[1] ? `YOUR MINE +${pay}/S` : `UNGUARDED: PAYS HALF`) : mineIdx >= 0 ? `${meta.names.find((n: any) => n[0] === mineIdx)?.[1] ?? ''}'S MINE` : `MINE +${pay}/S · CLEAR IT TO TAKE`;
       sprites.push({ y: 9996, draw: () => text(ctx, label, mf.x, mf.y + VY - 48, { align: 'center', color: mine ? (mine[1] && !mine[2] ? GOLD : RED) : mineIdx >= 0 ? teamHex(mineIdx, 3) : DIM, outline: INK }) });
+      // taking it over: a bar fills under the name in the taker's colour
+      const cp = (meta.caps as number[][] | undefined)?.find(x => x[0] === cam);
+      const shown = capShown.get(cam) ?? 0, goal = cp ? cp[2] : 0, f = cp ? (goal < shown ? goal : shown + (goal + 0.05 - shown) * 0.12) : 0; capShown.set(cam, f);
+      if (cp && f > 0) sprites.push({ y: 9996, draw: () => bar(ctx, mf.x - 24, mf.y + VY - 36, 48, f, cp[1] >= 0 ? teamHex(cp[1], 3) : '#a0563c') });
     }
   }
   // squads

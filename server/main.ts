@@ -123,6 +123,7 @@ function metaFor(g: Game, p: Player, vis: Set<number>, seat: Seat) {
   const cam = p.camera, mem = memory.get(seat)?.get(cam);
   const ghosts = !vis.has(cam) && mem ? { screen: cam, age: Math.round(g.t - mem.t), g: mem.g } : null;
   const mines = g.mines.filter(mi => mi.owner === p.id).map(mi => [mi.screen, mi.guarded ? 1 : 0, mi.capBy >= -1 && mi.cap > 0 ? 1 : 0]);
+  const caps = g.mines.filter(mi => mi.cap > 0 && vis.has(mi.screen)).map(mi => [mi.screen, mi.capBy, +(mi.cap / (mi.capBy < 0 ? 8 : 5)).toFixed(2)]);
   return {
     t: 'm', time: g.t, phase: g.phase, len: g.lengthS, winner: g.winner, leader: g.leader,
     me: { gold: p.gold, inc: g.income(p), glory: p.glory, rank: r + 1, of: g.players.length, hand: p.hand, costs: p.hand.map(c => g.cost(p, c)), cap: p.cap, owned: g.owned(p.id),
@@ -132,7 +133,7 @@ function metaFor(g: Game, p: Player, vis: Set<number>, seat: Seat) {
     keeps: g.players.map(q => [q.id, q.keep.screen, Math.round(q.keep.x), Math.round(q.keep.y), +(q.keep.hp / q.keep.max).toFixed(2), q.keep.alive ? 1 : 0, g.t < q.keep.shieldUntil ? 1 : 0]),
     shrines: g.shrines.map(s => [s.screen, s.owner, s.awakeUntil > g.t ? Math.ceil(s.awakeUntil - g.t) : 0, Math.max(0, Math.ceil(s.nextWake - g.t))]),
     warlords: [...g.squads.values()].filter(s => s.bandit === 'warlord').map(s => [screenAt(s.x, s.y), g.warlordGlory(s)]),
-    ghosts, mines, crown: g.crown, burnt: [...g.burnt], mm, ev: ev.slice(-6).map(e => ({ kind: e.kind, text: e.text, you: e.who?.includes(p.id) ?? false, screen: e.screen ?? -1 })),
+    ghosts, mines, caps, crown: g.crown, burnt: [...g.burnt], mm, ev: ev.slice(-6).map(e => ({ kind: e.kind, text: e.text, you: e.who?.includes(p.id) ?? false, screen: e.screen ?? -1 })),
     names: g.players.map(q => [q.id, q.name, q.color, q.doctrine, q.bot || !seat ? 1 : 0]),
   };
 }
@@ -248,11 +249,14 @@ setInterval(() => {
 }, 1000);
 // ---------- trailer staging (WARHOST_TRAILER=1 only) ----------
 // Arranges set pieces for the trailer: armies placed to collide, a mine contested three ways, the warlord, the endgame.
+const pending: [number, number, number][] = [];
 function stage(g: Game, k: string) {
+  if (k === 'go') { for (const [id, x, y] of pending.splice(0)) { const s = g.squads.get(id); if (s) { s.stance = 'march'; g.setBanner(s, x, y); } } return {}; }
+  pending.length = 0;
   const me = g.players[0], bots = g.players.slice(1);
   const at = (sc: number, x: number, y: number) => { const o = origin(sc); return nearestWalkable(o.x + x, o.y + y); };
   const put = (pid: number, card: string, sc: number, x: number, y: number, tx: number, ty: number) => {
-    const p = at(sc, x, y), s = g.spawn(pid, card, p.x, p.y); const t = at(sc, tx, ty); g.setBanner(s, t.x, t.y); return s;
+    const p = at(sc, x, y), s = g.spawn(pid, card, p.x, p.y); const t = at(sc, tx, ty); s.stance = 'hold'; pending.push([s.id, t.x, t.y]); return s;
   };
   const clear = (sc: number, keepBandits = false) => { for (const s of [...g.squads.values()]) if (screenAt(s.x, s.y) === sc && !(keepBandits && s.bandit)) g.squads.delete(s.id); };
   const K = me.keep.screen, near = (a: { r: number; c: number }, b: { r: number; c: number }) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
@@ -269,13 +273,15 @@ function stage(g: Game, k: string) {
     const sc = MAP.filter(s => s.kind === 'mine' && s.outskirtOf !== me.slot).sort((a, b) => (b.feature.x - b.feature.y) - (a.feature.x - a.feature.y))[0], M = sc.i;
     clear(M); const mine = g.mines.find(m => m.screen === M)!; mine.owner = baron.id; mine.cap = 0; mine.capBy = -1;
     const f = sc.feature;
-    army(baron.id, M, [['levy', f.x - 30, f.y + 70, 5], ['xbow', f.x + 40, f.y + 60, 4], ['halberd', f.x - 80, f.y + 110, 3]], f.x, f.y + 70);
+    army(baron.id, M, [['levy', f.x - 30, f.y + 70, 3], ['xbow', f.x + 40, f.y + 60, 3], ['halberd', f.x - 80, f.y + 110, 2]], f.x, f.y + 70);
     const ids = army(me.id, M, [['knight', 70, 140], ['greatsword', 60, 250], ['outrider', 150, 300], ['xbow', 40, 190]], f.x - 60, f.y + 100);
     return { camera: M, ids };
   }
   if (k === 'warlord') {
     const Hd = MAP.filter(s => s.kind === 'shrine').sort((a, b) => near(a, MAP[K]) - near(b, MAP[K]))[1].i;
-    clear(Hd); const w = g.spawnBandit(MAP[Hd], 'warlord'); w.born = g.t - 200; const wx = w.x - origin(Hd).x, wy = w.y - origin(Hd).y;
+    for (const [i, p] of g.players.entries()) p.glory += 200 + ((i * 7919) % 11) * 60;
+    me.glory += 900;
+    clear(Hd); const w = g.spawnBandit(MAP[Hd], 'warlord'); w.born = g.t - 200; w.count = 2; w.hp = 2 * CARD.ogre.hp * 1.6; const wx = w.x - origin(Hd).x, wy = w.y - origin(Hd).y;
     const ids = army(me.id, Hd, [['knight', 50, wy - 50], ['outrider', 60, wy + 60], ['priest', 30, wy + 5], ['handgun', 110, wy + 100]], wx - 30, wy);
     army(bots[7].id, Hd, [['troll', 600, wy - 40], ['greatsword', 600, wy + 50], ['hound', 560, wy + 110]], wx + 30, wy);
     return { camera: Hd, ids };
@@ -283,8 +289,6 @@ function stage(g: Game, k: string) {
   if (k === 'blight') {
     // a field on the inner ring: three lords brawl as the Blight bears down on it
     g.t = g.tm(470); for (const s of MAP) if (s.ring === 0) g.burnt.add(s.i);
-    for (const [i, p] of g.players.entries()) p.glory = 300 + ((i * 7919) % 11) * 70;
-    me.glory = 1420; bots[3].glory = 1180; bots[6].glory = 1105;
     const B = MAP.filter(s => s.kind === 'mine' && s.i !== K).sort((a, b) => near(b, MAP[K]) - near(a, MAP[K]))[0].i; clear(B);
     const ids = army(me.id, B, [['reiver', 80, 130], ['xbow', 60, 220], ['knight', 120, 290]], 320, 200);
     army(bots[3].id, B, [['ogre', 560, 140], ['halberd', 580, 240, 6]], 330, 200);
@@ -293,12 +297,14 @@ function stage(g: Game, k: string) {
   }
   if (k === 'crown') {
     // the last seconds at the Crown: four hosts of different sizes
-    g.t = g.lengthS - 11;
+    g.t = g.lengthS - 14;
     const Cr = MAP.filter(s => s.kind === 'crown')[0].i; clear(Cr);
     const ids = army(me.id, Cr, [['knight', 70, 110], ['greatsword', 60, 190], ['xbow', 40, 260], ['priest', 110, 300]], 320, 200);
     army(bots[3].id, Cr, [['troll', 580, 110], ['handgun', 600, 170, 6]], 330, 190);
     army(bots[6].id, Cr, [['halberd', 520, 300], ['shieldwall', 580, 260], ['longbow', 600, 320, 6]], 330, 210);
     army(bots[8].id, Cr, [['outrider', 330, 320, 3]], 320, 220);
+    // stragglers right in our path: three quick kills to light up the glory
+    army(bots[9].id, Cr, [['levy', 190, 150, 2], ['hound', 180, 230, 2], ['xbow', 200, 300, 2]], 120, 210);
     return { camera: Cr, ids };
   }
   if (k === 'burn') { for (const s of MAP) if (s.ring <= 1) g.burnt.add(s.i); g.log('blight', 'THE BLIGHT TAKES THE FIELDS'); return {}; }

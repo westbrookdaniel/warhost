@@ -17,7 +17,7 @@ const BOT_NAMES = ['SIR ODO THE DAMP', 'LADY SABLE', 'OLD KETTLE', 'THE BARON', 
 interface Seat { name: string; bot: boolean; token: string; ws: ServerWebSocket<Conn> | null; pid: number; lastSeen: number }
 interface Conn { room?: Room; seat?: Seat; bucket?: number; bucketAt?: number }
 class Room {
-  code: string; seats: Seat[] = []; host: Seat | null = null; game: Game | null = null; lengthMin = 15; botLevel = 2; isPublic: boolean;
+  code: string; seats: Seat[] = []; host: Seat | null = null; game: Game | null = null; lengthMin = 10; botLevel = 2; isPublic: boolean;
   timer: ReturnType<typeof setInterval> | null = null; tick = 0; autoStart = -1; created = Date.now(); trailer = false;
   constructor(code: string, isPublic: boolean) { this.code = code; this.isPublic = isPublic; }
   humans() { return this.seats.filter(s => !s.bot); }
@@ -192,15 +192,15 @@ Bun.serve<Conn>({
         case 'ping': ws.send(JSON.stringify({ t: 'pong', ct: m.ct, st: room?.game?.t ?? 0 })); break;
         case 'create': {
           const r = new Room(code4(), false); rooms.set(r.code, r); r.botLevel = Math.max(0, Math.min(4, Number(m.level ?? 2) | 0)); join(ws, r, m.name);
-          if (m.tutorial) { r.lengthMin = 20; r.start(); const g = r.game!; g.t = -3600; g.tutorial = true; g.players[0].gold = 300; break; }
-          if (m.practice) { let k = 0; while (r.seats.length < 12) r.seats.push({ name: BOT_NAMES[k++ % BOT_NAMES.length], bot: true, token: '', ws: null, pid: -1, lastSeen: 0 }); r.lengthMin = 15; r.start(); }
+          if (m.tutorial) { r.lengthMin = 10; r.start(); const g = r.game!; g.t = -3600; g.tutorial = true; g.players[0].gold = 300; break; }
+          if (m.practice) { let k = 0; while (r.seats.length < 12) r.seats.push({ name: BOT_NAMES[k++ % BOT_NAMES.length], bot: true, token: '', ws: null, pid: -1, lastSeen: 0 }); r.lengthMin = 10; r.start(); }
           break;
         }
         case 'trailer': if (TRAILER) {
           const r = new Room(code4(), false); rooms.set(r.code, r); r.trailer = true; r.botLevel = 3; join(ws, r, m.name);
           let k = 1; while (r.seats.length < 12) r.seats.push({ name: BOT_NAMES[k++ % BOT_NAMES.length], bot: true, token: '', ws: null, pid: -1, lastSeen: 0 });
           r.lengthMin = 15; r.start(); const g = r.game!;
-          g.command(0, { k: 'doctrine', id: 'chivalric' }); g.t = -0.01; r.step();
+          g.command(0, { k: 'doctrine', id: 'chivalric' }); g.t = -0.01; r.step(); g.t = 0;
         } break;
         case 'tstep': if (room?.trailer && room.game) { for (let i = 0; i < Math.min(400, m.n | 0); i++) if (room.game.phase !== 'ended') room.step(); if (room.game.phase === 'ended') room.sendMeta(true); ws.send(JSON.stringify({ t: 'tack' })); } break;
         case 'tscene': if (room?.trailer && room.game) { const info = stage(room.game, m.k); ws.send(JSON.stringify({ t: 'tack', info })); } break;
@@ -293,7 +293,7 @@ function stage(g: Game, k: string) {
     return { camera: Hd, ids };
   }
   if (k === 'blight') {
-    g.t = 835; g.blight(0); g.blight(1);
+    g.t = g.lengthS - 65; g.blight(0); g.blight(1);
     for (const [i, p] of g.players.entries()) p.glory = 300 + ((i * 7919) % 11) * 70;
     me.glory = 1420; bots[3].glory = 1180; bots[6].glory = 1105;
     const Cr = MAP.filter(s => s.kind === 'crown')[0].i; clear(Cr);
@@ -302,7 +302,7 @@ function stage(g: Game, k: string) {
     sides.forEach(([pid, x, y], i) => { put(pid, cards[i][0], Cr, x, y, 320, 200); put(pid, cards[i][1], Cr, x + (x < 320 ? 40 : -40), y + 30, 320, 210); });
     return { camera: Cr };
   }
-  if (k === 'final') { g.t = 894; return {}; }
+  if (k === 'final') { g.t = g.lengthS - 6; return {}; }
   return {};
 }
 console.log(`warhost on :${PORT}`);

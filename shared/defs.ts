@@ -94,9 +94,9 @@ export const BOT_LEVELS = [
 ];
 export const ECON = {
   // the keep alone is slow; mines are where income comes from, and they only pay in full while garrisoned
-  startGold: 150, bankCap: 400, keepIncome: 1.0, mineIncome: 1.2, outskirtMineIncome: 0.7, ungarrisoned: 0.5,
+  startGold: 180, bankCap: 400, keepIncome: 1.25, mineIncome: 1.2, outskirtMineIncome: 0.7, ungarrisoned: 0.5,
   killBounty: 0.2, commandCap: 15, comebackIncome: 0.35,
-  incomeSteps: [[0, 1], [360, 1.5], [660, 2], [840, 3]] as [number, number][],
+  incomeSteps: [[0, 1], [240, 1.5], [440, 2], [560, 3]] as [number, number][],
 };
 
 export const UPGRADES = [
@@ -106,9 +106,10 @@ export const UPGRADES = [
 ];
 
 export const MATCH = {
-  length: 900, pickTime: 15, shrineFirst: 90, shrinePulse: 75, shrineAwake: 60,
-  warlords: [270, 570], bountyAt: 300, crownOpens: 540, blightAnnounce: 600,
-  blightSteps: [660, 750, 840] as number[],
+  // timings are for a 10-minute march; other lengths scale them (Game.tm)
+  length: 600, pickTime: 15, intro: 7, shrineFirst: 60, shrinePulse: 50, shrineAwake: 45,
+  warlords: [180, 380], bountyAt: 200, crownOpens: 360, blightAnnounce: 400,
+  blightSteps: [440, 500, 560] as number[],
   keepHp: 2400, refoundDelay: 15, shield: 30, razeGloryLoss: 0.25,
   tick: 20, strikeCycle: 2.0,
   moveMult: 1.15,            // global march speed

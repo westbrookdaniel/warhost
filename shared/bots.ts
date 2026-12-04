@@ -124,7 +124,7 @@ function chooseGoal(g: Game, p: Player, m: BotMind, mine: Squad[], threat: boole
     opts.push({ s: mi.screen, v: (mi.near === p.slot ? 6 : mi.near < 0 ? 4 : 3) / dist(mi.screen) + (m.style === 'greedy' ? 0.6 : 0) });
   }
   for (const sh of g.shrines) if (sh.awakeUntil > g.t || (sh.nextWake > g.t && sh.nextWake - g.t < MATCH_SHRINE_LEAD + 10)) opts.push({ s: sh.screen, v: 6 / dist(sh.screen) + (m.style === 'brawler' ? 1 : 0) });
-  if (g.t > MATCH.crownOpens - 10) for (const s of MAP) if (s.kind === 'crown') opts.push({ s: s.i, v: (power > 300 ? 5 : 1.5) / dist(s.i) + (g.t > 600 ? 2 : 0) });
+  if (g.t > g.tm(MATCH.crownOpens) - 10) for (const s of MAP) if (s.kind === 'crown') opts.push({ s: s.i, v: (power > 300 ? 5 : 1.5) / dist(s.i) + (g.t > g.tm(400) ? 2 : 0) });
   if ((BOT_LEVELS[p.level] ?? BOT_LEVELS[2]).raid && (power > 260 || m.style === 'raider')) for (const q of g.players) if (q.id !== p.id && q.keep.alive && g.t > q.keep.shieldUntil) opts.push({ s: q.keep.screen, v: ((m.style === "raider" ? 4 : 2.2) + (q.id === g.leader ? 2 : 0)) / dist(q.keep.screen) });
   for (const s of g.squads.values()) if ((s as any).roam && power > 80) opts.push({ s: screenAt(s.x, s.y), v: 2.5 / dist(screenAt(s.x, s.y)) });
   for (const s of g.squads.values()) if (s.bandit === 'warlord') opts.push({ s: screenAt(s.x, s.y), v: (power > 160 ? 3 + g.warlordGlory(s) / 30 : 0.5) / dist(screenAt(s.x, s.y)) });

@@ -43,6 +43,8 @@ export class Game {
   tutorial = false;
   index() { this.byScreen.clear(); for (const s of this.squads.values()) { const k = screenAt(s.x, s.y); const a = this.byScreen.get(k); if (a) a.push(s); else this.byScreen.set(k, [s]); } }
   on(sc: number) { return this.byScreen.get(sc) ?? []; }
+  // a match-time constant (written for a 10-minute march) scaled to this match's length
+  tm(x: number) { return x * this.lengthS / MATCH.length; }
   constructor(seed = 1, lengthS = MATCH.length) {
     this.rnd = rng(seed); this.lengthS = lengthS;
     for (const s of MAP) {
@@ -52,7 +54,7 @@ export class Game {
     // shrines wake two at a time (opposite sides of the map), pairs alternating every shrinePulse*2
     const cx = this.shrines.reduce((a, s) => a + s.x, 0) / Math.max(1, this.shrines.length), cy = this.shrines.reduce((a, s) => a + s.y, 0) / Math.max(1, this.shrines.length);
     const byAng = [...this.shrines].sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
-    byAng.forEach((sh, k) => sh.nextWake = MATCH.shrineFirst + (k % 2) * MATCH.shrinePulse * 2);
+    byAng.forEach((sh, k) => sh.nextWake = this.tm(MATCH.shrineFirst + (k % 2) * MATCH.shrinePulse * 2));
   }
   at(s: Screen, p: { x: number; y: number }) { const o = origin(s.i); return { x: o.x + p.x, y: o.y + p.y }; }
   log(kind: string, text: string, who?: number[], screen?: number) { this.events.push({ t: this.t, kind, text, who, screen }); if (this.events.length > 200) this.events.splice(0, 100); }
@@ -153,12 +155,12 @@ export class Game {
     return c;
   }
   muster(p: Player, i: number, x?: number, y?: number) {
-    if (this.phase !== 'play' || !p.keep.alive) return;
+    if (this.phase !== 'play' || this.t < 0 || !p.keep.alive) return;
     const card = p.hand[i]; if (!card) return;
     const cost = this.cost(p, card); if (p.gold < cost) return;
     if (this.owned(p.id) >= p.cap) return;
     p.gold -= cost; p.stats.mustered++; ((p as any).cardCount ??= {})[card] = (((p as any).cardCount ?? {})[card] || 0) + 1;
-    const sp = nearestWalkable(p.keep.x + 30 + this.rnd() * 20, p.keep.y + 30 + this.rnd() * 20);
+    const sp = nearestWalkable(p.keep.x + 20 + this.rnd() * 30, p.keep.y + 48 + this.rnd() * 16);
     const sq = this.spawn(p.id, card, sp.x, sp.y);
     const b = Number.isFinite(x) && Number.isFinite(y) ? this.clampWorld(x!, y!) : p.banner;
     // fan new musters out around the rally point so they don't stack
@@ -216,10 +218,12 @@ export class Game {
     if (this.phase === 'pick') {
       if (this.t >= 0 || this.players.every(p => p.wild.length === 1)) {
         for (const p of this.players) this.autoPick(p);
-        this.phase = 'play'; this.t = 0; this.log('start', 'THE MARCH BEGINS');
+        this.phase = 'play'; this.t = this.tutorial ? 0 : -MATCH.intro;
       }
       return;
     }
+    // the 'most glory wins' card holds everyone for a few seconds before the march begins
+    if (this.t < 0) { if (this.t >= -dt / 2) this.log('start', 'THE MARCH BEGINS'); return; }
     this.timeline(dt);
     this.economy(dt);
     this.index();
@@ -236,14 +240,14 @@ export class Game {
     if (!p.doctrine) this.command(p.id, { k: 'doctrine', id: p.offers.doctrines[0] });
     while (p.wild.length < 1) this.command(p.id, { k: 'wild', id: p.offers.wild[0][0] });
   }
-  incomeMult() { let m = 1; for (const [t, v] of ECON.incomeSteps) if (this.t >= t) m = v; return m; }
+  incomeMult() { let m = 1; for (const [t, v] of ECON.incomeSteps) if (this.t >= this.tm(t)) m = v; return m; }
   timeline(dt: number) {
     const was = this.t - dt, cross = (t: number) => was < t && this.t >= t;
     for (const sh of this.shrines) {
       if (cross(sh.nextWake - 20)) this.log('shrine', `${MAP[sh.screen].name} STIRS IN 0:20`, this.near(sh.screen), sh.screen);
-      if (cross(sh.nextWake)) { sh.awakeUntil = this.t + MATCH.shrineAwake; sh.nextWake += MATCH.shrinePulse * 4; this.log('shrine', `${MAP[sh.screen].name} AWAKENS`, this.near(sh.screen), sh.screen); }
+      if (cross(sh.nextWake)) { sh.awakeUntil = this.t + MATCH.shrineAwake; sh.nextWake += this.tm(MATCH.shrinePulse * 4); this.log('shrine', `${MAP[sh.screen].name} AWAKENS`, this.near(sh.screen), sh.screen); }
     }
-    for (const w of MATCH.warlords) if (cross(w)) {
+    for (const w of MATCH.warlords) if (cross(this.tm(w))) {
       const holds = MAP.filter(s => s.kind === 'hold' && !this.burnt.has(s.i));
       const h = holds[Math.floor(this.rnd() * holds.length)]; if (h) { this.spawnBandit(h, 'warlord'); this.log('warlord', `A BANDIT WARLORD RISES AT ${h.name}: ${this.warlordGlory()} GLORY`, undefined, h.i); }
     }
@@ -252,17 +256,17 @@ export class Game {
       this.log('warlord', `THE WARLORD AT ${MAP[screenAt(s.x, s.y)].name} IS WORTH ${this.warlordGlory(s)} GLORY`, undefined, screenAt(s.x, s.y));
     // roaming bandit armies wander, raid unguarded mines and pick on weak squads
     if (Math.floor(this.t) !== Math.floor(this.t - dt)) this.roamers();
-    if (cross(MATCH.bountyAt)) this.log('bounty', 'A BOUNTY IS SET ON THE LEADER');
-    if (cross(MATCH.crownOpens)) this.log('crown', 'THE CROWN IS OPEN');
-    if (cross(MATCH.blightAnnounce)) this.log('blight', 'THE BLIGHT STIRS AT THE EDGES');
+    if (cross(this.tm(MATCH.bountyAt))) this.log('bounty', 'A BOUNTY IS SET ON THE LEADER');
+    if (cross(this.tm(MATCH.crownOpens))) this.log('crown', 'THE CROWN IS OPEN');
+    if (cross(this.tm(MATCH.blightAnnounce))) this.log('blight', 'THE BLIGHT STIRS AT THE EDGES');
     // roaming bandit bands keep a fight near everyone; keep-screen camps return after they're cleared
-    if (this.t > 45 && Math.floor(this.t / 40) !== Math.floor((this.t - dt) / 40)) {
+    if (this.t > 30 && Math.floor(this.t / 40) !== Math.floor((this.t - dt) / 40)) {
       const n = this.players.length, roam = [...this.squads.values()].filter(q => q.roam).length;
       const want = Math.round(4 + n * 0.35 + (20 - n) * 0.6); // ~11 at 20 lords, ~14 at 8 (more per lord in small rooms)
       const spots = MAP.filter(sc => (sc.ring === 1 || sc.ring === 2) && !this.burnt.has(sc.i) && !this.on(sc.i).length);
       for (let k = 0; k < 3 && roam + k < want && spots.length; k++) {
         const sc = spots.splice(Math.floor(this.rnd() * spots.length), 1)[0];
-        const tier = this.t < 240 ? 0 : this.t < 480 ? 1 : 2;
+        const tier = this.t < this.tm(160) ? 0 : this.t < this.tm(320) ? 1 : 2;
         const pool = [['levy', 'hound', 'flagellant'], ['xbow', 'halberd', 'reiver', 'hound'], ['greatsword', 'ogre', 'knight', 'handgun']][tier];
         const b = this.spawnBandit(sc, 'hold'); const card = pool[Math.floor(this.rnd() * pool.length)];
         b.card = card; b.count = CARD[card].size; b.hp = CARD[card].size * CARD[card].hp; b.roam = true; b.home = undefined; b.stance = 'march';
@@ -273,7 +277,7 @@ export class Game {
         if (this.t - gone > 90 && this.players.some(p => p.keep.screen === sc.i && p.keep.alive)) { this.spawnBandit(sc, 'camp'); this.campGone.delete(sc.i); }
       }
     }
-    MATCH.blightSteps.forEach((bt, ring) => { if (cross(bt)) this.blight(ring); });
+    MATCH.blightSteps.forEach((bt, ring) => { if (cross(this.tm(bt))) this.blight(ring); });
   }
   blight(ring: number) {
     for (const s of MAP) if (s.ring <= ring) this.burnt.add(s.i);
@@ -387,6 +391,9 @@ export class Game {
       if (d < want && d > 0.01) { const k = (want - d) / d * 0.25; const dx = (B.x - A.x) * k, dy = (B.y - A.y) * k; if (walkable(A.x - dx, A.y - dy) || !walkable(A.x, A.y)) { A.x -= dx; A.y -= dy; } if (walkable(B.x + dx, B.y + dy) || !walkable(B.x, B.y)) { B.x += dx; B.y += dy; } }
     }
     for (const s of this.squads.values()) { const p = this.clampInside(s.x, s.y); s.x = p.x; s.y = p.y; }
+    // nobody stands inside a keep: troops brushing its walls are eased out to the front step
+    for (const p of this.players) { const k = p.keep; if (!k.alive) continue;
+      for (const s of this.on(k.screen)) { const dx = s.x - k.x, dy = s.y - k.y; if (Math.abs(dx) < 62 && dy > -100 && dy < 34) { s.y += Math.min(3, 34 - dy); } } }
   }
   warlordGlory(s?: Squad) { const age = s ? this.t - (s.born ?? this.t) : 0; return Math.min(200, 60 + 15 * Math.floor(age / 30)); }
   // lords whose keep is within 3 screens, or who have troops within one screen, of sc
@@ -504,7 +511,7 @@ export class Game {
   kill(s: Squad) {
     this.squads.delete(s.id);
     const c = CARD[s.card], total = [...s.dmgBy.values()].reduce((a, b) => a + b, 0) || 1;
-    const leaderBonus = this.t >= MATCH.bountyAt && s.owner === this.leader ? 1.5 : 1;
+    const leaderBonus = this.t >= this.tm(MATCH.bountyAt) && s.owner === this.leader ? 1.5 : 1;
     const glory = (s.bandit === 'warlord' ? this.warlordGlory(s) : s.bandit ? (s.roam ? 10 : 6) : c.cost / 5) * leaderBonus;
     const gold = s.bandit === 'warlord' ? 120 + this.warlordGlory(s) : s.bandit ? 30 : c.cost * ECON.killBounty;
     for (const [pid, d] of s.dmgBy) {
@@ -615,7 +622,7 @@ export class Game {
       if (who >= 0) { if (sh.owner !== who) { sh.owner = who; this.log('shrine', `${this.players[who].name} HOLDS ${MAP[sh.screen].name}`, this.near(sh.screen), sh.screen); } this.players[who].glory += 3 * dt; }
       else if (who === -2 && sh.owner >= 0) { /* contested: no glory */ }
     }
-    if (this.t >= MATCH.crownOpens) {
+    if (this.t >= this.tm(MATCH.crownOpens)) {
       const crownScreens = MAP.filter(s => s.kind === 'crown').map(s => s.i);
       const holders = new Set<number>(); let bandits = false;
       for (const sc of crownScreens) { const m = pres.get(sc); if (m) for (const k of m.keys()) k >= 0 ? holders.add(k) : bandits = true; }
@@ -627,7 +634,7 @@ export class Game {
       // Coronation
       const ranks = this.rankList(); const tot = ranks.reduce((a, p) => a + Math.max(0, p.glory), 0) || 1;
       const L = ranks[0], S2 = ranks[1];
-      const eligible = this.t >= MATCH.blightSteps[0] && who >= 0 && L && L.id === who && (!S2 || L.glory >= 2 * S2.glory) && L.glory / tot >= (1 / this.players.length + 0.15);
+      const eligible = this.t >= this.tm(MATCH.blightSteps[0]) && who >= 0 && L && L.id === who && (!S2 || L.glory >= 2 * S2.glory) && L.glory / tot >= (1 / this.players.length + 0.15);
       if (eligible) { if (this.crown.coronation !== who) { this.crown.coronation = who; this.crown.coronationT = 0; this.log('coronation', `${L.name} BEGINS A CORONATION: 0:45`, [who]); } this.crown.coronationT += dt; if (this.crown.coronationT >= 45) { this.end(who); } }
       else { if (this.crown.coronation >= 0) this.log('coronation', 'THE CORONATION IS BROKEN'); this.crown.coronation = -1; this.crown.coronationT = 0; }
     }

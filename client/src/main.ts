@@ -11,7 +11,7 @@ import { drawTutorial, tutorialKey } from './tutorial';
 import { ZOOMS, toWorld, screenAtCanvas, setView, tickView } from './view';
 import { drawHud, MM } from './hud';
 import { drawTitle, drawJoin, drawCreate, drawCredits, drawOptions, drawLobby, drawPick, drawUpgrade, drawPause, drawHelp, drawEnd, drawPrompts, applyOpts, go } from './menus';
-import { initAudio, sfxDrum, sfxMuster, sfxDeny, sfxHorn, sfxClash, sfxShot, sfxDeath, sfxBoom, sfxOrder, sfxCoin, musicTick, startMusic, stopMusic } from './audio';
+import { initAudio, sfxDrum, sfxMuster, sfxDeny, sfxHorn, sfxHit, sfxOrder, sfxCoin, musicTick, startMusic, stopMusic } from './audio';
 
 const cv = document.getElementById('c') as HTMLCanvasElement;
 (window as any).__S = S; (window as any).__net = S.net; (window as any).__MAP = MAP;
@@ -97,7 +97,7 @@ S.net.on(m => {
       S.fx.push({ x: h.x, y: h.y, kind: h.kind, t: now() });
       const o = origin(S.camera); if (h.x >= o.x && h.x < o.x + SW && h.y >= o.y && h.y < o.y + SH) {
         const pan = (h.x - o.x) / SW * 2 - 1;
-        if (h.kind === 0 && Math.random() < .5) sfxClash(pan); if (h.kind === 1) sfxShot(pan); if (h.kind === 3) sfxDeath(pan); if (h.kind === 2 || h.kind === 4 || h.kind === 7) sfxBoom(pan); if (h.kind === 6 || h.kind === 8) sfxClash(pan);
+        sfxHit(h.kind, pan * 0.7);
       }
     } break;
   }
@@ -289,7 +289,13 @@ function drawGame(dt: number) {
   tickView(dt);
   const view = S.net.view(Math.max(0.1, Math.min(0.25, S.net.rtt * 0.6 + 0.06)));
   (S as any).ownFightHere = ownFightOnScreen();
+  // the ground shakes as the Blight closes in
+  let amp = 0; { const st = S.net.serverNow(), k = S.meta.len / MATCH.length;
+    for (const b of MATCH.blightSteps) { const d = b * k - st; if (d > 0 && d < 10) amp = Math.max(amp, (1 - d / 10) * 2.5); else if (d <= 0 && d > -0.8) amp = Math.max(amp, 4 * (1 + d / 0.8)); } }
+  const rx = amp ? Math.round((Math.random() - .5) * 2 * amp) : 0, ry = amp ? Math.round((Math.random() - .5) * 2 * amp) : 0;
+  ctx.save(); ctx.translate(rx, ry);
   drawWorld(ctx, view.squads, view.time);
+  ctx.restore();
   (S as any).ownOnScreen = drawn.some(d => d.owner === S.you);
   drawHud(ctx, view.squads);
   if (S.meta.phase === 'play') { drawPrompts(ctx); if (S.upgradeOpen) drawUpgrade(ctx); }

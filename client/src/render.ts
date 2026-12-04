@@ -102,7 +102,9 @@ function drawScreen(ctx: CanvasRenderingContext2D, cam: number, squads: SquadVie
   const sprites: { y: number; draw: () => void }[] = [];
   const t = now();
   // corpses + blood under everything
+  if (!visible(cam)) { ctx.save(); ctx.filter = FOG_FILTER; }
   for (const c of S.corpses) { if (c.x < o.x || c.x >= o.x + SW || c.y < o.y || c.y >= o.y + SH) continue; const p = L(c.x, c.y); unitSprite(ctx, 'Blood', p.x + 3, p.y + 2, 'bandit'); unitSprite(ctx, 'Fallen', p.x, p.y, c.c as any, c.x % 2 > 1); }
+  if (!visible(cam)) ctx.restore();
   // objectives on this screen
   const meta = S.meta;
   if (meta) {

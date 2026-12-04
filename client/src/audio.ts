@@ -35,6 +35,19 @@ export const sfxClash = (pan = 0) => { hiss(0.06, 3000 + Math.random() * 2000, 4
 export const sfxShot = (pan = 0) => hiss(0.05, 900, 1, 0.08, sfx, 0, pan);
 export const sfxDeath = (pan = 0) => tone(180, 70, 0.3, 'triangle', 0.08, sfx, 0, pan);
 export const sfxBoom = (pan = 0) => { tone(80, 30, 0.5, 'sine', 0.5, sfx, 0, pan); hiss(0.3, 400, 0.6, 0.3, sfx, 0, pan); };
+// battle noise: one voice per kind at a time, nudged off the beat so a big melee reads as a din, not a buzz
+const lastHit: Record<string, number> = {};
+export function sfxHit(kind: number, pan = 0) {
+  if (!ac) return;
+  const g = kind === 1 ? 'shot' : kind === 3 ? 'death' : kind === 2 || kind === 4 || kind === 7 ? 'boom' : 'clash';
+  const gap = ({ clash: 0.14, shot: 0.12, death: 0.22, boom: 0.4 } as Record<string, number>)[g];
+  const now = ac.currentTime; if ((lastHit[g] ?? -9) > now - gap) return;
+  const w = 0.01 + Math.random() * 0.07; lastHit[g] = now + w;
+  if (g === 'clash') { hiss(0.05, 2400 + Math.random() * 1600, 3, 0.045, sfx, w, pan); tone(900 + Math.random() * 500, 700, 0.04, 'triangle', 0.012, sfx, w, pan); }
+  if (g === 'shot') hiss(0.05, 800 + Math.random() * 300, 1, 0.035, sfx, w, pan);
+  if (g === 'death') tone(170 + Math.random() * 30, 70, 0.25, 'triangle', 0.04, sfx, w, pan);
+  if (g === 'boom') { tone(80, 30, 0.45, 'sine', 0.22, sfx, w, pan); hiss(0.25, 400, 0.6, 0.1, sfx, w, pan); }
+}
 export const sfxOrder = () => { tone(330, 330, 0.06, 'triangle', 0.08); tone(440, 440, 0.08, 'triangle', 0.07, sfx, 0.06); };
 // march loop: soft bass drum on beats 1 and 3, shaker on 2 and 4, a drone that darkens with the Blight
 let loopOn = false, nextBeat = 0, beatN = 0, drone: OscillatorNode | null = null, droneG: GainNode | null = null;

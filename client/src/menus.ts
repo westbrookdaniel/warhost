@@ -270,13 +270,13 @@ export function drawEnd(ctx: CanvasRenderingContext2D) {
   const st = m.me.stats;
   text(ctx, `MUSTERED ${st.mustered} · KILLED ${st.kills.toFixed(0)} · LOST ${st.lost} · KEEPS RAZED ${st.razed.toFixed(0)} · STRIKES ${st.drummed}`, W / 2, 276, { align: 'center', color: '#cfb887', outline: INK });
   if ((S as any).trailer) return;
-  if (S.host) word(ctx, 'AGAIN', W / 2 - 60, 320, () => { S.net.send({ t: 'start' }); }, { align: 'center', scale: 2 });
+  if (S.host) word(ctx, 'PLAY AGAIN', W / 2 - 60, 324, () => { S.net.send({ t: 'start' }); }, { align: 'center' });
   word(ctx, 'LEAVE', S.host ? W / 2 + 60 : W / 2, 324, () => { S.net.leave(); S.scene = 'title'; S.meta = null; }, { align: 'center' });
   if (!S.host) text(ctx, 'THE HOST MAY CALL ANOTHER MARCH', W / 2, 350, { align: 'center', color: '#6e6050', outline: INK });
 }
 // onboarding prompts next to the thing they're about
 export function drawPrompts(ctx: CanvasRenderingContext2D) {
-  if (!S.opts.prompts || !S.meta || S.meta.phase !== 'play' || S.tut.on) return;
+  if (!S.opts.prompts || !S.meta || S.meta.phase !== 'play' || S.meta.time < 0 || S.tut.on) return;
   const seen = S.seen, me = S.meta.me;
   if (!seen.muster) { text(ctx, 'CLICK A SOLDIER (OR PRESS 1) TO MUSTER', 92 + 10, H - 58, { color: GOLD, outline: INK }); return; }
   if (!seen.order && me.owned > 0) { if (!(S as any).ownOnScreen) text(ctx, 'PRESS H TO SEE YOUR KEEP AND TROOPS', W / 2, VY + 8, { align: 'center', color: GOLD, outline: INK }); return; }

@@ -307,7 +307,7 @@ function drawGame(dt: number) {
   if (S.help) drawHelp(ctx);
   if (S.meta.phase === 'ended') drawEnd(ctx);
   if (S.pause) drawPause(ctx);
-  musicTick(S.net.serverNow(), Math.min(1, (S.meta.time / S.meta.len) * 0.6 + ((S as any).ownFightHere ? 0.4 : 0)));
+  musicTick(S.net.serverNow(), Math.min(1, (S.meta.time / S.meta.len) * 0.6 + ((S as any).ownFightHere ? 0.4 : 0)), S.meta.phase === 'play' && S.meta.time >= 0 ? S.meta.len - S.meta.time : 999);
   if (S.meta.crown?.coronation >= 0) text(ctx, `CORONATION · ${Math.max(0, 45 - S.meta.crown.coronationT).toFixed(0)}`, W / 2, VY + 20, { align: 'center', color: GOLD, outline: INK, scale: 2 });
   void BONE; void TOP; void CARD;
 }

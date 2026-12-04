@@ -476,12 +476,12 @@ export class Game {
   }
   moveToward(s: Squad, p: { x: number; y: number }, step: number) {
     const dx = p.x - s.x, dy = p.y - s.y, d = len2(dx, dy); if (d < 0.01) return;
-    const k = Math.min(1, step / d), nx = s.x + dx * k, ny = s.y + dy * k;
+    // wading through water or woods: never blocked, just slower
+    if (!walkable(s.x, s.y) || !walkable(s.x + dx / d * 4, s.y + dy / d * 4)) step *= 0.45;
+    const k = Math.min(1, step / d);
     if (Math.abs(dx) > 0.5) s.face = dx > 0 ? 1 : -1;
     s.run = Math.min(200, s.run + Math.min(step, d));
-    if (walkable(nx, ny) || !walkable(s.x, s.y)) { s.x = nx; s.y = ny; return; }
-    // slide along obstacles
-    if (walkable(nx, s.y)) s.x = nx; else if (walkable(s.x, ny)) s.y = ny;
+    s.x += dx * k; s.y += dy * k;
   }
   damage(src: Squad, t: Squad, amount: number, c: Card) {
     const tc = CARD[t.card];

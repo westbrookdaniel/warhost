@@ -62,7 +62,18 @@ export const sfxCapture = () => { tone(262, 262, 0.14, 'sawtooth', 0.07); tone(3
 export const sfxOrder = () => { tone(330, 330, 0.06, 'triangle', 0.08); tone(440, 440, 0.08, 'triangle', 0.07, sfx, 0.06); };
 // march loop: soft bass drum on beats 1 and 3, shaker on 2 and 4, a drone that darkens with the Blight
 let loopOn = false, nextBeat = 0, beatN = 0, drone: OscillatorNode | null = null, droneG: GainNode | null = null;
-export function musicTick(serverT: number, intensity: number) {
+// a bell: a sine with an inharmonic overtone, long ring
+function bell(f: number, peak: number, when: number) { tone(f, f, 1.6, 'sine', peak, music, when); tone(f * 2.76, f * 2.76, 0.5, 'sine', peak * 0.35, music, when); tone(f * 2, f * 2, 0.9, 'triangle', peak * 0.2, music, when); }
+// last 30 s: a tick-tock chime swells in, then the final ten climb the scale to the octave
+const CLIMB = [440, 466.2, 523.3, 587.3, 659.3, 698.5, 784, 830.6, 880, 932.3, 1046.5]; // A Phrygian up to the top
+function countdownChime(leftAt: number, when: number) {
+  const s = Math.round(leftAt * 2) / 2; if (s > 30 || s <= 0) return;
+  const whole = Number.isInteger(s);
+  if (s > 10) { if (whole) bell(s % 2 ? 659.3 : 880, 0.012 + 0.05 * Math.min(1, (30 - s) / 18), when); return; }
+  if (whole) { bell(CLIMB[10 - s], 0.07, when); if (s <= 3) bell(CLIMB[10 - s] / 2, 0.05, when); }
+  else if (s < 5) bell(1760, 0.02, when); // the last five fill in the off-beats
+}
+export function musicTick(serverT: number, intensity: number, left = 999) {
   if (!ac || !loopOn) return;
   const beat = 0.5, tn = now();
   if (!nextBeat || nextBeat < tn) { const into = serverT % beat; nextBeat = tn + (beat - into); beatN = Math.floor(serverT / beat) + 1; }
@@ -71,6 +82,7 @@ export function musicTick(serverT: number, intensity: number) {
     if (k === 0 || (k === 2 && intensity > 0.4)) tone(70, 40, 0.3, 'sine', 0.35 + intensity * 0.3, music, when);
     if (k === 1 || k === 3) hiss(0.04, 6000, 2, 0.04 + intensity * 0.05, music, when);
     if (intensity > 0.7 && k === 3) tone(98, 60, 0.15, 'sine', 0.25, music, when + 0.25);
+    if (left < 31) countdownChime(left - when, when);
     nextBeat += beat; beatN++;
   }
   if (droneG) droneG.gain.setTargetAtTime(0.02 + intensity * 0.03, tn, 0.3);

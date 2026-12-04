@@ -82,9 +82,9 @@ export function localPath(x0: number, y0: number, x1: number, y1: number): { x: 
     const ux = u % GW, uy = (u / GW) | 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       if (!dx && !dy) continue; const vx = ux + dx, vy = uy + dy; if (vx < 0 || vy < 0 || vx >= GW || vy >= GH) continue;
-      const v = vy * GW + vx; if (!g[v] && v !== goal) continue;
-      if (dx && dy && (!g[uy * GW + vx] || !g[vy * GW + ux])) continue;
-      const ng = gs[u] + (dx && dy ? 1.414 : 1); if (ng < gs[v]) { gs[v] = ng; came[v] = u; push(ng + h(v), v); }
+      // water and woods aren't walls, just expensive: paths go round when they can and wade when they must
+      const v = vy * GW + vx, cost = (dx && dy ? 1.414 : 1) * (g[v] || v === goal ? 1 : ROUGH);
+      const ng = gs[u] + cost; if (ng < gs[v]) { gs[v] = ng; came[v] = u; push(ng + h(v), v); }
     }
   }
   if (came[goal] < 0) return [{ x: x1, y: y1 }];
@@ -97,6 +97,7 @@ export function localPath(x0: number, y0: number, x1: number, y1: number): { x: 
   cache.set(key, out);
   return out;
 }
+const ROUGH = 6;
 const cache = new Map<number, { x: number; y: number }[]>();
 const clampI = (v: number, n: number) => Math.max(0, Math.min(n - 1, v));
 
